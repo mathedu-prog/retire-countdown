@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101B33">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="退休倒數">
+<title>安裝教學 · 退休倒數</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root { --bg-deep:#101B33; --bg-mid:#2F4A6B; --gold:#E9A94F; --gold-soft:#F2C879; --text:#F4EFE4; --muted:#9FB2C4; --line:rgba(244,239,228,.14);
+          --font:-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; min-height:100vh; min-height:100dvh; font-family:var(--font); color:var(--text);
+         background:linear-gradient(180deg,var(--bg-deep) 0%,var(--bg-mid) 100%);
+         padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px)); }
+  .wrap { max-width:420px; margin:0 auto; }
+  .card { background:#16233E; border:1px solid var(--line); border-radius:26px; padding:26px 22px 24px; text-align:center; }
+  .brand { display:flex; align-items:center; justify-content:center; gap:8px; color:var(--gold-soft); font-size:15px; margin-bottom:6px; }
+  .brand svg { width:26px; height:26px; }
+  h1 { font-size:24px; font-weight:600; margin:0 0 4px; letter-spacing:.02em; }
+  .sub { font-size:14px; color:var(--muted); margin:0 0 18px; }
+  .qr { background:#fff; border-radius:18px; padding:14px; width:236px; height:236px; margin:0 auto 10px; }
+  .qr svg { width:100%; height:100%; display:block; shape-rendering:crispEdges; }
+  .scan { font-size:15px; margin:0 0 2px; }
+  .url { font-size:12px; color:var(--muted); word-break:break-all; margin:0 0 18px; }
+  .sec { text-align:left; border-top:1px solid var(--line); padding-top:14px; margin-top:14px; }
+  .sec h2 { font-size:16px; font-weight:600; margin:0 0 8px; color:var(--gold-soft); }
+  ol { margin:0; padding-left:1.5em; font-size:14.5px; line-height:1.85; }
+  ol b { color:var(--text); font-weight:600; }
+  .tip { font-size:13px; line-height:1.7; color:var(--muted); background:rgba(233,169,79,.08); border:1px solid rgba(233,169,79,.28); border-radius:14px; padding:10px 12px; margin-top:14px; text-align:left; }
+  .tip b { color:var(--gold-soft); font-weight:600; }
+  .actions { display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+  .btn { display:flex; align-items:center; justify-content:center; font:inherit; font-size:15px; color:var(--text); background:transparent; border:1px solid var(--line);
+         border-radius:999px; padding:12px 20px; text-decoration:none; cursor:pointer; }
+  .btn.primary { background:var(--gold); border-color:var(--gold); color:#17130A; font-weight:600; }
+  .btn:active { transform:scale(.97); }
+  :focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+  @media print {
+    body { background:#fff; color:#111; padding:0; }
+    .card { background:#fff; border:2px solid #101B33; color:#111; }
+    .brand, .sec h2, .tip b { color:#8a5a12; }
+    .sub, .url, .tip { color:#444; }
+    ol b { color:#000; }
+    .tip { background:#fff7e8; border-color:#e0b36a; }
+    .sec { border-top-color:#ccc; }
+    .actions { display:none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="card" id="shareCard">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17a6 6 0 0 1 12 0z" fill="#E9A94F" fill-opacity=".24"/><path d="M6 17a6 6 0 0 1 12 0M2.5 17h19M12 6v3M5.6 10.6l1.8 1.8M18.4 10.6l-1.8 1.8M8.5 20.5h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      退休倒數
+    </div>
+    <h1>把它裝到手機</h1>
+    <p class="sub">不用下載、不用註冊，掃一下就能裝</p>
+
+    <div class="qr"><svg viewBox="0 0 37 37" role="img" aria-label="安裝教學 QR Code，掃描後開啟退休倒數" width="37" height="37" class="segno"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#101b33" d="M2 2.5h7m1 0h1m1 0h5m2 0h2m3 0h1m3 0h7m-33 1h1m5 0h1m3 0h1m5 0h1m4 0h2m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h3m3 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m5 0h1m2 0h1m3 0h1m1 0h2m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m5 0h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h4m1 0h3m1 0h3m2 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h1m2 0h1m1 0h3m1 0h3m3 0h1m-25 1h1m1 0h1m3 0h2m2 0h2m2 0h1m1 0h1m3 0h1m2 0h2m2 0h1m2 0h1m1 0h1m-33 1h5m4 0h2m1 0h2m1 0h3m1 0h1m2 0h3m1 0h1m2 0h1m1 0h2m-33 1h2m1 0h4m1 0h5m2 0h2m2 0h1m3 0h4m2 0h2m1 0h1m-33 1h3m1 0h2m3 0h3m1 0h1m1 0h3m1 0h2m1 0h1m2 0h5m1 0h1m-30 1h1m2 0h2m2 0h1m2 0h2m3 0h1m1 0h1m4 0h1m1 0h2m4 0h1m-33 1h1m6 0h1m1 0h1m1 0h2m4 0h1m5 0h2m1 0h2m1 0h1m1 0h2m-31 1h1m2 0h3m1 0h1m3 0h3m1 0h3m1 0h1m1 0h2m3 0h3m1 0h1m-33 1h1m2 0h1m1 0h1m1 0h4m2 0h1m4 0h1m3 0h1m1 0h6m-30 1h5m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m2 0h2m1 0h3m1 0h2m1 0h1m1 0h1m-32 1h1m1 0h4m1 0h1m3 0h2m1 0h2m2 0h4m1 0h2m1 0h1m2 0h1m2 0h1m-33 1h8m1 0h5m1 0h5m3 0h2m2 0h1m1 0h2m1 0h1m-29 1h1m3 0h3m1 0h2m1 0h1m2 0h3m3 0h3m1 0h2m2 0h1m-32 1h3m1 0h8m1 0h5m1 0h1m1 0h2m2 0h2m3 0h2m-32 1h5m3 0h1m6 0h1m1 0h1m1 0h2m1 0h4m3 0h1m1 0h1m-33 1h2m2 0h1m1 0h1m6 0h2m1 0h2m2 0h2m1 0h2m3 0h1m1 0h1m1 0h1m-31 1h2m3 0h1m1 0h3m1 0h1m1 0h2m2 0h2m1 0h4m1 0h1m1 0h1m-30 1h3m2 0h3m4 0h2m2 0h1m3 0h1m3 0h5m2 0h2m-25 1h1m4 0h5m1 0h6m3 0h1m2 0h2m-33 1h7m1 0h2m1 0h2m2 0h1m3 0h2m3 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h3m3 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m3 0h2m1 0h3m1 0h1m1 0h10m-29 1h1m1 0h3m1 0h1m3 0h3m4 0h1m5 0h1m1 0h1m1 0h2m2 0h2m-33 1h1m1 0h3m1 0h1m1 0h1m4 0h1m1 0h1m1 0h9m1 0h3m1 0h2m-33 1h1m5 0h1m2 0h2m1 0h2m10 0h2m1 0h3m-30 1h7m1 0h3m2 0h3m3 0h1m4 0h1m1 0h4m2 0h1"/></svg></div>
+    <p class="scan">用手機相機掃描上方 QR Code</p>
+    <p class="url">https://mathedu-prog.github.io/retire-countdown/</p>
+
+    <div class="sec">
+      <h2>iPhone（請用 Safari）</h2>
+      <ol>
+        <li>掃描後用 <b>Safari</b> 開啟</li>
+        <li>點畫面下方的 <b>「分享」</b> 圖示</li>
+        <li>往下找到 <b>「加入主畫面」</b></li>
+        <li>按右上角 <b>「新增」</b>，桌面就有圖示了</li>
+      </ol>
+    </div>
+    <div class="sec">
+      <h2>Android（請用 Chrome）</h2>
+      <ol>
+        <li>掃描後用 <b>Chrome</b> 開啟</li>
+        <li>點畫面上的 <b>「加入手機主畫面」</b>，或右上角 <b>「⋮」</b></li>
+        <li>選 <b>「安裝應用程式」</b></li>
+        <li>按 <b>「安裝」</b>，桌面就有圖示了</li>
+      </ol>
+    </div>
+
+    <p class="tip"><b>小提醒　</b>在 LINE、Facebook 裡掃到時，請先點右上角「⋯」選 <b>用瀏覽器開啟</b>，內建瀏覽器無法安裝。<br>
+    <b>離線使用　</b>只有「第一次」需要連網載入；裝好之後沒有網路也能打開。資料只存在你自己的手機，不會上傳。</p>
+  </section>
+
+  <div class="actions">
+    <a class="btn primary" href="./">開啟退休倒數</a>
+    <button class="btn" type="button" id="printBtn">列印這一頁</button>
+  </div>
+</main>
+<script>
+  // 列印、註冊 Service Worker（讓這頁也能離線開啟；失敗不影響使用）
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+  try {
+    var h = location.hostname;
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || h === 'localhost' || h === '127.0.0.1')) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
+    }
+  } catch (e) { /* 略過 */ }
+</script>
+</body>
+</html>

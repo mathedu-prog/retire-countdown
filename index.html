@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<!-- ===== PWA 標頭：viewport-fit=cover、theme-color、iOS 全螢幕 App 設定 ===== -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101B33">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="退休倒數計時器：倒數退休日，在特別的日子獻上特效與一句暖心的話。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="退休倒數">
+<title>退休倒數</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ===== 設計代幣：黃昏到日出的配色（品牌主色 = 金色） ===== */
+  :root {
+    --bg-deep: #101B33;
+    --bg-mid: #2F4A6B;
+    --bg-low: #4E6E86;
+    --gold: #E9A94F;            /* 品牌主色（雙色圖示的疊色就是它） */
+    --gold-soft: #F2C879;
+    --text-main: #F4EFE4;
+    --text-muted: #9FB2C4;
+    --surface: rgba(244, 239, 228, 0.06);
+    --surface-strong: rgba(244, 239, 228, 0.10);
+    --line: rgba(244, 239, 228, 0.12);
+    --track-bg: rgba(244, 239, 228, 0.14);
+    --panel-bg: #16233E;
+    --font-display: 'Fraunces', Georgia, 'Songti TC', 'Noto Serif TC', serif;
+    --font-sans: 'Space Grotesk', 'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { margin: 0; background: var(--bg-deep); }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh;
+    font-family: var(--font-sans);
+    color: var(--text-main);
+    background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 62%, var(--bg-low) 100%);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  /* ===== 雙色層次圖示（Duotone）：外框線條 + 24% 品牌主色疊色 ===== */
+  .ico { width: 22px; height: 22px; flex: none; }
+  /* 注意：這兩條規則作用在 <symbol> 內部，不能寫成 .ico .ln（<use> 內的元素沒有 .ico 祖先） */
+  .ln { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .duo { fill: var(--gold); fill-opacity: .24; stroke: none; }
+
+  /* ===== 版面 ===== */
+  .app {
+    width: 100%; max-width: 460px; margin: 0 auto;
+    padding: calc(14px + var(--safe-top)) 18px calc(34px + var(--safe-bottom));
+  }
+  .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; font-size: 15px; color: var(--text-main); }
+  .brand .ico { color: var(--gold-soft); width: 26px; height: 26px; }
+  .brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .icon-btn {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: grid; place-items: center; padding: 0;
+    color: var(--text-main); background: var(--surface); border: 1px solid var(--line);
+    cursor: pointer; transition: transform .15s ease, background .2s ease, border-color .2s ease;
+  }
+  .icon-btn:active { transform: scale(.92); }
+  .icon-btn:hover { border-color: var(--gold); background: rgba(233, 169, 79, .10); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+    padding: 22px 20px; margin-bottom: 14px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .hero-card { text-align: center; padding-top: 26px; }
+  .eyebrow { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
+  .badge {
+    display: none; align-items: center; gap: 6px; justify-content: center;
+    font-size: 13px; color: var(--gold-soft);
+    border: 1px solid rgba(233, 169, 79, .4); background: rgba(233, 169, 79, .10);
+    border-radius: 999px; padding: 5px 12px 5px 8px; margin: 0 auto 12px; width: fit-content;
+  }
+  .badge.show { display: inline-flex; animation: pop .45s ease; }
+  .badge .ico { width: 18px; height: 18px; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.96); } to { opacity: 1; transform: none; } }
+  .hero {
+    font-family: var(--font-display); font-weight: 500; line-height: 1; margin: 4px 0 2px;
+    font-size: clamp(64px, 21vw, 96px); font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+  }
+  .hero.small { font-size: clamp(38px, 11vw, 48px); padding: 14px 0; }
+  .hero-unit { font-family: var(--font-display); font-size: 20px; color: var(--gold-soft); min-height: 26px; margin-bottom: 14px; }
+  .breakdown { font-size: 15px; color: var(--text-muted); margin-bottom: 26px; min-height: 22px; }
+  .breakdown b { color: var(--text-main); font-weight: 500; }
+  .skeleton { animation: shimmer 1.4s ease-in-out infinite; }
+  @keyframes shimmer { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+
+  .track { position: relative; height: 4px; border-radius: 3px; background: var(--track-bg); margin: 0 6px; }
+  .track-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-soft)); transition: width .8s cubic-bezier(.2,.8,.2,1); }
+  .sun {
+    position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; background: var(--gold-soft);
+    box-shadow: 0 0 16px 4px rgba(233, 169, 79, .55); transform: translate(-50%, -50%);
+    transition: left .8s cubic-bezier(.2,.8,.2,1);
+  }
+  .progress-label { margin-top: 14px; font-size: 13px; color: var(--text-muted); }
+
+  .quote-card { display: flex; gap: 12px; align-items: flex-start; }
+  .quote-card .ico { color: var(--gold-soft); margin-top: 2px; }
+  .quote-text { font-size: 15px; line-height: 1.7; color: #D8DEE6; }
+  .quote-cap { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+
+  .section-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 500; font-size: 18px; margin: 0 0 6px; }
+  .section-title .ico { color: var(--gold-soft); }
+  .section-sub { font-size: 12px; color: var(--text-muted); margin: 0 0 10px; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .tl-row {
+    width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 4px;
+    background: none; border: 0; border-top: 1px solid var(--line); color: inherit; font: inherit; text-align: left;
+  }
+  .tl-row:first-child { border-top: 0; }
+  button.tl-row { cursor: pointer; transition: background .2s ease; border-radius: 12px; }
+  button.tl-row:active { background: var(--surface-strong); }
+  .tl-ico { color: var(--text-muted); }
+  .tl-row.done .tl-ico { color: var(--gold-soft); }
+  .tl-row.next { background: rgba(233, 169, 79, .08); border-radius: 14px; border-top-color: transparent; padding-left: 10px; padding-right: 10px; }
+  .tl-row.next .tl-ico { color: var(--gold); }
+  .tl-main { flex: 1; min-width: 0; }
+  .tl-name { font-size: 15px; }
+  .tl-date { font-size: 12px; color: var(--text-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tl-state { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .tl-row.done .tl-state { color: var(--gold-soft); }
+  .tl-row.next .tl-state { color: var(--text-main); }
+
+  .btn {
+    font-family: var(--font-sans); font-size: 15px; color: var(--text-main);
+    background: transparent; border: 1px solid var(--line); border-radius: 999px;
+    padding: 12px 20px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .15s ease, background .2s ease, border-color .2s ease;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:hover { border-color: var(--gold); background: rgba(233, 169, 79, .08); }
+  .btn-primary { background: var(--gold); border-color: var(--gold); color: #17130A; font-weight: 600; }
+  .btn-primary:hover { background: var(--gold-soft); border-color: var(--gold-soft); }
+  .btn-block { width: 100%; }
+  .foot-actions { display: flex; flex-direction: column; gap: 10px; }
+  .foot-note { font-size: 12px; line-height: 1.7; color: var(--text-muted); margin-top: 14px; text-align: center; }
+  .install-hint { font-size: 13px; line-height: 1.6; color: var(--gold-soft); text-align: center; min-height: 0; }
+  .net-chip { display: none; font-size: 12px; color: var(--gold-soft); text-align: center; margin-bottom: 10px; }
+  .net-chip.show { display: block; }
+  .link-btn { background: none; border: 0; color: var(--gold-soft); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; padding: 4px; }
+
+  /* ===== 底部抽屜（設定） ===== */
+  .sheet-bd {
+    position: fixed; inset: 0; z-index: 30; background: rgba(8, 13, 26, .66);
+    opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease;
+  }
+  .sheet-bd.open { opacity: 1; visibility: visible; }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto;
+    background: var(--panel-bg); border: 1px solid var(--line); border-bottom: 0; border-radius: 26px 26px 0 0;
+    padding: 12px 22px calc(24px + var(--safe-bottom));
+    transform: translateY(100%); transition: transform .34s cubic-bezier(.2,.8,.2,1);
+  }
+  .sheet-bd.open .sheet { transform: none; }
+  .sheet-handle { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 16px; }
+  .sheet h2 { font-family: var(--font-display); font-weight: 500; font-size: 22px; margin: 0 0 18px; display: flex; align-items: center; gap: 8px; }
+  .sheet h2 .ico { color: var(--gold-soft); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+  .field input {
+    width: 100%; font-family: var(--font-sans); font-size: 16px; color: var(--text-main);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; color-scheme: dark;
+  }
+  .field input:focus { border-color: var(--gold); outline: none; }
+  .status-line { min-height: 18px; font-size: 13px; color: var(--gold-soft); margin: 4px 0 10px; }
+  .status-line.err { color: #FF9F8A; }
+  .sheet-actions { display: flex; gap: 10px; }
+  .sheet-actions .btn { flex: 1; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(26px + var(--safe-bottom)); z-index: 60;
+    transform: translate(-50%, 14px); background: var(--panel-bg); color: var(--text-main);
+    border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ===== 特別日子過關動畫（日出 / 煙火 / 彩帶） ===== */
+  .fx {
+    position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding-top: calc(11vh + var(--safe-top));
+    background: linear-gradient(180deg, #0B1428 0%, #1E3354 48%, #7A5A3E 78%, #C9803A 100%);
+    color: #F4EFE4; text-align: center; overflow: hidden; opacity: 0; cursor: pointer;
+  }
+  .fx.open { display: flex; animation: fx-in .35s ease forwards; }
+  .fx.closing { animation: fx-out .3s ease forwards; }
+  @keyframes fx-in { to { opacity: 1; } }
+  @keyframes fx-out { from { opacity: 1; } to { opacity: 0; } }
+  .fx canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+  .fx-sun {
+    position: absolute; left: 50%; bottom: 26%; width: 170px; height: 170px; margin-left: -85px; border-radius: 50%; z-index: 1;
+    transform: translateY(100%);
+    background: radial-gradient(circle, #FFE8B0 0%, #F2C879 38%, #E9A94F 62%, rgba(233,169,79,0) 72%);
+  }
+  .fx.open .fx-sun { animation: fx-rise 1.5s cubic-bezier(.2,.7,.2,1) .2s forwards; }
+  @keyframes fx-rise { to { transform: translateY(18%); } }
+  .fx-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; z-index: 2; background: #101B33; border-top: 2px solid #E9A94F; box-shadow: 0 -10px 40px rgba(233,169,79,.35); }
+  .fx-text { position: relative; z-index: 3; padding: 0 24px; }
+  .fx-kicker, .fx-msg, .fx-numwrap, .fx-title { opacity: 0; }
+  .fx.open .fx-kicker { animation: fx-fade .6s ease .4s forwards; }
+  .fx.open .fx-numwrap, .fx.open .fx-title { animation: fx-fade .6s ease .6s forwards; }
+  .fx.open .fx-msg { animation: fx-fade .8s ease 2s forwards; }
+  @keyframes fx-fade { to { opacity: 1; } }
+  .fx-kicker { font-size: 15px; color: var(--gold-soft); margin-bottom: 4px; }
+  .fx-numwrap { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+  .fx-num { font-family: var(--font-display); font-weight: 500; line-height: 1; font-size: clamp(76px, 25vw, 124px); font-variant-numeric: tabular-nums; text-shadow: 0 0 28px rgba(233,169,79,.45); }
+  .fx-num.pulse { animation: fx-pulse .7s ease; }
+  @keyframes fx-pulse { 0% { transform: scale(1); } 35% { transform: scale(1.22); text-shadow: 0 0 46px rgba(242,200,121,.95); } 100% { transform: scale(1); } }
+  .fx-unit { font-family: var(--font-display); font-size: 22px; color: var(--gold-soft); }
+  .fx-title { font-family: var(--font-display); font-weight: 500; font-size: clamp(48px, 15vw, 76px); line-height: 1.15; text-shadow: 0 0 30px rgba(233,169,79,.55); display: none; }
+  .fx-msg { margin: 16px auto 0; font-size: 16px; color: #E6EAF0; max-width: 310px; line-height: 1.7; }
+  .fx-close { position: absolute; left: 50%; bottom: calc(6% + var(--safe-bottom)); transform: translateX(-50%); z-index: 5; }
+  .fx-close:active { transform: translateX(-50%) scale(.97); }
+
+  /* 使用者系統設為「減少動態效果」時：不播動畫，直接顯示結果 */
+  @media (prefers-reduced-motion: reduce) {
+    .fx.open, .fx.open .fx-kicker, .fx.open .fx-numwrap, .fx.open .fx-title, .fx.open .fx-msg { animation: none; opacity: 1; }
+    .fx.open .fx-sun { animation: none; transform: translateY(18%); }
+    .fx-num.pulse, .skeleton, .badge.show { animation: none; }
+    .track-fill, .sun, .sheet, .sheet-bd { transition: none; }
+  }
+</style>
+</head>
+<body>
+<noscript><p style="padding:24px;text-align:center">此 App 需要啟用 JavaScript 才能使用。</p></noscript>
+
+<!-- ===== 雙色圖示庫（SVG sprite）：duo = 24% 品牌色疊色層，ln = 外框線條層 ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-sunrise" viewBox="0 0 24 24">
+    <path class="duo" d="M6 17a6 6 0 0 1 12 0z"/>
+    <path class="ln" d="M6 17a6 6 0 0 1 12 0M2.5 17h19M12 6v3M5.6 10.6l1.8 1.8M18.4 10.6l-1.8 1.8M8.5 20.5h7"/>
+  </symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24">
+    <path class="duo" d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>
+    <path class="ln" d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4"/>
+  </symbol>
+  <symbol id="i-install" viewBox="0 0 24 24">
+    <path class="duo" d="M8.5 2.5h7a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2z"/>
+    <path class="ln" d="M8.5 2.5h7a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM12 8v6M9.5 11.8l2.5 2.5 2.5-2.5"/>
+  </symbol>
+  <symbol id="i-share" viewBox="0 0 24 24">
+    <path class="duo" d="M5 11h14v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/>
+    <path class="ln" d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2M12 15V3M8.5 6.5L12 3l3.5 3.5"/>
+  </symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24">
+    <path class="duo" d="M12 3l2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1z"/>
+    <path class="ln" d="M12 3l2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1zM19 17v4M17 19h4"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <circle class="duo" cx="12" cy="12" r="9"/>
+    <path class="ln" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.5l2.7 2.7L16 9.8"/>
+  </symbol>
+  <symbol id="i-target" viewBox="0 0 24 24">
+    <circle class="duo" cx="12" cy="12" r="9"/>
+    <path class="ln" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/>
+  </symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24">
+    <path class="duo" d="M5 4h12l-2.5 4 2.5 4H5z"/>
+    <path class="ln" d="M5 21V4M5 4h12l-2.5 4 2.5 4H5"/>
+  </symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24">
+    <circle class="duo" cx="12" cy="12" r="6"/>
+    <path class="ln" d="M4 12a8 8 0 1 0 2.5-5.8M4 4.5V8.5H8"/>
+  </symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24">
+    <path class="duo" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/>
+    <path class="ln" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>
+  </symbol>
+</svg>
+
+<main class="app" id="app">
+  <header class="topbar">
+    <div class="brand"><svg class="ico" aria-hidden="true"><use href="#i-sunrise"/></svg><span id="whoLine">退休倒數</span></div>
+    <button class="icon-btn" id="shareBtn" type="button" aria-label="分享給親朋好友"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg></button>
+    <button class="icon-btn" id="openSettings" type="button" aria-label="設定退休日期"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></button>
+  </header>
+
+  <section class="card hero-card" id="heroCard" aria-live="polite">
+    <div class="eyebrow" id="eyebrow">距離退休還有</div>
+    <div class="badge" id="milestoneBadge"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg><span id="badgeText"></span></div>
+    <div class="hero skeleton" id="heroNumber">—</div>
+    <div class="hero-unit" id="heroUnit">天</div>
+    <div class="breakdown" id="breakdown">載入中…</div>
+    <div class="track">
+      <div class="track-fill" id="trackFill" style="width:0%"></div>
+      <div class="sun" id="sun" style="left:0%"></div>
+    </div>
+    <div class="progress-label" id="progressLabel"></div>
+  </section>
+
+  <section class="card quote-card" aria-label="今日一句">
+    <svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg>
+    <div>
+      <div class="quote-cap">今日一句</div>
+      <div class="quote-text" id="quoteText"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="特別日子">
+    <h2 class="section-title"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg>特別日子</h2>
+    <p class="section-sub">已達成的日子可以點一下，重看當時的慶祝動畫。</p>
+    <ul class="timeline" id="timeline"></ul>
+  </section>
+
+  <section class="foot-actions">
+    <button class="btn btn-block" id="installBtn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-install"/></svg>加入手機主畫面</button>
+    <div class="install-hint" id="installHint"></div>
+    <button class="link-btn" id="notifyBtn" type="button" style="display:none;">開啟特別日子的瀏覽器通知</button>
+  </section>
+  <div class="foot-note" id="footNote">資料只存在這支裝置上，不會上傳到任何伺服器。<br>要換手機或給朋友用，按右上角「分享」複製連結，在另一支手機開啟就會帶入同樣的日期。</div>
+  <div class="foot-note"><a class="link-btn" href="install.html">給親朋好友的安裝教學（QR Code）</a></div>
+</main>
+
+<!-- ===== 過關動畫 ===== -->
+<div class="fx" id="fx" role="dialog" aria-modal="true" aria-label="特別日子達成">
+  <canvas id="fxCanvas"></canvas>
+  <div class="fx-sun"></div>
+  <div class="fx-ground"></div>
+  <div class="fx-text">
+    <div class="fx-kicker" id="fxKicker"></div>
+    <div class="fx-numwrap" id="fxNumWrap"><span class="fx-num" id="fxNum"></span><span class="fx-unit">天</span></div>
+    <div class="fx-title" id="fxTitle"></div>
+    <div class="fx-msg" id="fxMsg"></div>
+  </div>
+  <button class="btn fx-close" id="fxClose" type="button">繼續</button>
+</div>
+
+<!-- ===== 設定抽屜 ===== -->
+<div class="sheet-bd" id="sheetBd">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle"></div>
+    <h2 id="sheetTitle"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>設定退休倒數</h2>
+    <div class="field">
+      <label for="nameInput">怎麼稱呼你（選填）</label>
+      <input type="text" id="nameInput" maxlength="20" placeholder="例如：王老師" autocomplete="nickname">
+    </div>
+    <div class="field">
+      <label for="retireDate">退休日期</label>
+      <input type="date" id="retireDate">
+    </div>
+    <div class="field">
+      <label for="startDate">起算日期（用來計算進度百分比，可填開始工作的那天）</label>
+      <input type="date" id="startDate">
+    </div>
+    <div class="status-line" id="saveStatus" role="status"></div>
+    <div class="sheet-actions">
+      <button class="btn" id="cancelBtn" type="button">取消</button>
+      <button class="btn btn-primary" id="saveBtn" type="button">儲存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  // 一、特別日子資料：天數、標題、特效類型、雞湯感言（可自行增修）
+  //     effect：sunrise（日出光芒）／fireworks（煙火）／confetti（彩帶）
+  //     由大到小排列；d = 0 代表退休當天
+  // ============================================================
+  var SPECIALS = [
+    { d: 1000, title: '千日倒數', effect: 'sunrise', kicker: '跨過關卡，進入千日倒數',
+      msgs: ['剩不到 1000 天，地平線已經看得見了。', '多年的努力走到這裡，最後這一千天，慢慢走、好好收尾。', '千日不長，足夠把該交接的交接，也把想去的地方列成清單。'] },
+    { d: 500, title: '五百日倒數', effect: 'sunrise', kicker: '跨過關卡，進入五百日倒數',
+      msgs: ['最長的一段路已經走完，剩不到 500 天。', '回頭看看走過的路，每一天都算數。', '開始想想：退休後的第一個早晨，你想怎麼過？'] },
+    { d: 365, title: '最後一年', effect: 'sunrise', kicker: '進入最後一年',
+      msgs: ['再過一年，就能把鬧鐘關掉了。', '最後一年，把工作做漂亮，也把自己照顧好。', '四季走完一輪，就是全新的開始。'] },
+    { d: 200, title: '兩百日倒數', effect: 'sunrise', kicker: '剩不到兩百天',
+      msgs: ['剩不到 200 天，行李可以慢慢打包了。', '別急著衝刺，穩穩地走，日出自然會到。', '把想學的、想去的、想陪伴的人，一個個排進行事曆。'] },
+    { d: 100, title: '百日倒數', effect: 'fireworks', kicker: '最後衝刺，進入百日倒數',
+      msgs: ['剩不到 100 天，日出就在前面。', '這一百天，讓同事記得你的笑，也讓自己記得這一路的好。', '深呼吸，帶著感謝，把最後一段路走完。'] },
+    { d: 50, title: '五十日倒數', effect: 'fireworks', kicker: '終點在望',
+      msgs: ['只剩 50 天，每個平凡的上班日都值得好好收藏。', '整理桌面，也整理心情，把故事留給未來的自己。', '謝謝一路上陪你的每一個人。'] },
+    { d: 30, title: '最後一個月', effect: 'fireworks', kicker: '進入最後一個月',
+      msgs: ['剩下一個月，慢慢說再見也是一種幸福。', '把最後的日子，過成值得回味的樣子。', '月底的那一天，會是你的新起點。'] },
+    { d: 10, title: '十日倒數', effect: 'fireworks', kicker: '倒數十天',
+      msgs: ['倒數十天，煙火已經在準備了。', '最後十個早晨，好好享受通勤路上的風景。', '你值得被好好道別，也值得好好開始。'] },
+    { d: 7, title: '最後一週', effect: 'sunrise', kicker: '最後一週',
+      msgs: ['最後一週，每天都是紀念日。', '收拾辦公桌的同時，別忘了收拾好心情。'] },
+    { d: 3, title: '只剩三天', effect: 'sunrise', kicker: '只剩三天',
+      msgs: ['只剩 3 天，謝謝你為大家做的一切。', '最後幾天，微笑著把故事說完。'] },
+    { d: 1, title: '明天退休', effect: 'fireworks', kicker: '明天就是退休日',
+      msgs: ['明天起，時間終於完完全全屬於你。', '今晚好好睡，明天的太陽，是為你升起的。'] },
+    { d: 0, title: '退休日', effect: 'confetti', kicker: '這一天到了', bigTitle: '退休快樂',
+      msgs: ['辛苦了，謝謝你一路的付出。從今天起，每一個早晨都由你決定怎麼開始。', '多年的日出日落，換來今天的從容。祝你的下半場，精彩自在。', '退休不是終點，是你人生的下一個日出。'] }
+  ];
+
+  // 首頁「今日一句」：依日期固定輪替，同一天看到同一句
+  var QUOTES = [
+    '慢慢來，比較快。退休前的每一天，也值得好好過。',
+    '把今天的事做好，明天的日出自然會來。',
+    '你不是在倒數結束，而是在倒數開始。',
+    '工作會交接，但你累積的好人緣會一直跟著你。',
+    '退休後的第一個願望，現在就可以開始寫下來。',
+    '今天也辛苦了，記得給自己一個微笑。',
+    '時間是最公平的禮物，往後都由你自己安排。',
+    '回頭看，一路都有人陪你走。',
+    '好好告別，是對這份工作最溫柔的致意。',
+    '生活的下半場，才正要開演。',
+    '每一天都是離夢想更近的一天。',
+    '知足、感恩、從容，是最好的退休行李。'
+  ];
+
+  var STORE_KEY = 'retire-countdown:v3';
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // ============================================================
+  // 二、小工具
+  // ============================================================
+  function $(id) { return document.getElementById(id); }
+  function ico(id) { return '<svg class="ico" aria-hidden="true"><use href="#i-' + id + '"/></svg>'; }
+
+  // localStorage 在部分環境會拋錯（隱私模式、被封鎖），全部包 try/catch，失敗就當作沒有快取
+  function lsGet(k) { try { var v = window.localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function parseDate(s) { return new Date(s + 'T00:00:00'); }
+  function fmtDate(d) { return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0'); }
+  function fmtNum(n) { try { return n.toLocaleString('zh-Hant-TW'); } catch (e) { return String(n); } }
+  function daysBetween(a, b) {
+    var ua = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    var ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((ub - ua) / 86400000);
+  }
+  function ymd(from, to) {
+    var y = to.getFullYear() - from.getFullYear();
+    var m = to.getMonth() - from.getMonth();
+    var d = to.getDate() - from.getDate();
+    if (d < 0) { m -= 1; d += new Date(to.getFullYear(), to.getMonth(), 0).getDate(); }
+    if (m < 0) { y -= 1; m += 12; }
+    return { y: y, m: m, d: d };
+  }
+  function findSpecial(d) {
+    for (var i = 0; i < SPECIALS.length; i++) { if (SPECIALS[i].d === d) return SPECIALS[i]; }
+    return null;
+  }
+  // 目前所處的特別日子：天數 <= 該門檻中「最小」的那一個
+  function currentSpecial(daysLeft) {
+    for (var i = SPECIALS.length - 1; i >= 0; i--) { if (daysLeft <= SPECIALS[i].d) return SPECIALS[i]; }
+    return null;
+  }
+
+  var toastTimer = 0;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  // ============================================================
+  // 三、狀態與畫面渲染
+  // ============================================================
+  var state = { data: null };
+  var sessionCelebrated = {};   // 本次開啟已排程／播放過的里程碑，避免重複播放
+  var heroShown = false;
+  var heroAnim = 0;
+
+  // 數字由 0 滾動到目標值（App 感的小細節；減少動態時直接顯示）
+  function setHeroNumber(n) {
+    var el = $('heroNumber');
+    el.classList.remove('skeleton', 'small');
+    heroAnim += 1;
+    var id = heroAnim;
+    if (heroShown || REDUCED) { el.textContent = fmtNum(n); heroShown = true; return; }
+    heroShown = true;
+    var t0 = null;
+    function step(ts) {
+      if (id !== heroAnim) return;
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / 900);
+      el.textContent = fmtNum(Math.round(n * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function renderQuote() {
+    var idx = Math.floor(Date.now() / 86400000) % QUOTES.length;
+    $('quoteText').textContent = QUOTES[idx];
+  }
+
+  function renderTimeline(retire, daysLeft) {
+    var ul = $('timeline');
+    ul.innerHTML = '';
+    var nextD = -1;   // 下一個還沒到的特別日子（最大的、且仍大於 0 距離的那一個）
+    SPECIALS.forEach(function (s) { if (s.d < daysLeft && s.d > nextD) nextD = s.d; });
+    SPECIALS.forEach(function (s) {
+      var date = new Date(retire.getTime());
+      date.setDate(date.getDate() - s.d);
+      var done = daysLeft <= s.d;
+      var isNext = !done && s.d === nextD;
+      var li = document.createElement('li');
+      var row = document.createElement(done ? 'button' : 'div');
+      row.className = 'tl-row' + (done ? ' done' : '') + (isNext ? ' next' : '');
+      if (done) { row.type = 'button'; row.setAttribute('aria-label', '重看' + s.title + '的慶祝動畫'); }
+      var icon = document.createElement('span');
+      icon.className = 'tl-ico';
+      icon.innerHTML = ico(done ? 'check' : 'target');
+      var main = document.createElement('div');
+      main.className = 'tl-main';
+      var name = document.createElement('div');
+      name.className = 'tl-name';
+      name.textContent = (s.d === 0 ? '退休日' : '剩 ' + s.d + ' 天') + ' · ' + s.title;
+      var dt = document.createElement('div');
+      dt.className = 'tl-date';
+      dt.textContent = fmtDate(date);
+      main.appendChild(name); main.appendChild(dt);
+      var st = document.createElement('span');
+      st.className = 'tl-state';
+      st.textContent = done ? '已達成' : (isNext ? '下一站 · 還有 ' + fmtNum(daysLeft - s.d) + ' 天' : '還有 ' + fmtNum(daysLeft - s.d) + ' 天');
+      row.appendChild(icon); row.appendChild(main); row.appendChild(st);
+      if (done) row.addEventListener('click', function () { playFx(s.d); });
+      li.appendChild(row);
+      ul.appendChild(li);
+    });
+  }
+
+  function render(data) {
+    state.data = data;
+    renderQuote();
+
+    if (!data) {
+      $('whoLine').textContent = '退休倒數';
+      $('heroNumber').textContent = '—';
+      $('heroNumber').classList.remove('skeleton', 'small');
+      $('heroUnit').textContent = '尚未設定';
+      $('breakdown').textContent = '點右上角的日曆，設定你的退休日期';
+      $('trackFill').style.width = '0%';
+      $('sun').style.left = '0%';
+      $('progressLabel').textContent = '';
+      $('milestoneBadge').classList.remove('show');
+      $('timeline').innerHTML = '';
+      return;
+    }
+
+    $('whoLine').textContent = data.name ? (data.name + '的退休倒數') : '退休倒數';
+
+    var now = new Date();
+    var retire = parseDate(data.retireDate);
+    var start = parseDate(data.startDate || data.retireDate);
+    var daysLeft = daysBetween(now, retire);
+
+    // 進度條
+    var span = daysBetween(start, retire);
+    var elapsed = daysBetween(start, now);
+    var pct = daysLeft <= 0 ? 100 : (span > 0 ? Math.min(100, Math.max(0, (elapsed / span) * 100)) : 100);
+    $('trackFill').style.width = pct + '%';
+    $('sun').style.left = pct + '%';
+
+    if (daysLeft <= 0) {
+      // 已到退休日（或已退休）
+      var h = $('heroNumber');
+      heroAnim += 1; heroShown = true;
+      h.classList.remove('skeleton'); h.classList.add('small');
+      h.textContent = '退休快樂';
+      $('eyebrow').textContent = daysLeft === 0 ? '這一天到了' : '你的新生活';
+      $('heroUnit').textContent = '';
+      $('breakdown').textContent = daysLeft === 0 ? '新的一天，從這裡開始' : '已經退休 ' + fmtNum(-daysLeft) + ' 天，享受自在的每一天';
+      $('progressLabel').textContent = '已抵達地平線';
+    } else {
+      $('eyebrow').textContent = '距離退休還有';
+      setHeroNumber(daysLeft);
+      $('heroUnit').textContent = '天';
+      var bd = ymd(now, retire);
+      var parts = [];
+      if (bd.y > 0) parts.push('<b>' + bd.y + '</b> 年');
+      if (bd.m > 0 || bd.y > 0) parts.push('<b>' + bd.m + '</b> 個月');
+      parts.push('<b>' + bd.d + '</b> 天');
+      $('breakdown').innerHTML = parts.join(' · ');   // 只有數字，沒有使用者輸入，安全
+      $('progressLabel').textContent = '已走過 ' + pct.toFixed(1) + '%';
+    }
+
+    // 目前所處的特別日子徽章
+    var cur = currentSpecial(daysLeft);
+    var badge = $('milestoneBadge');
+    if (cur && daysLeft > 0) {
+      $('badgeText').textContent = cur.title;
+      badge.classList.add('show');
+    } else {
+      badge.classList.remove('show');
+    }
+
+    renderTimeline(retire, daysLeft);
+
+    // 第一次跨過這個特別日子：自動播放慶祝動畫（每個里程碑只播一次）
+    var celebrated = (data.celebratedMin === null || data.celebratedMin === undefined) ? Infinity : data.celebratedMin;
+    if (cur && cur.d < celebrated && !sessionCelebrated[cur.d]) {
+      sessionCelebrated[cur.d] = true;
+      data.celebratedMin = cur.d;
+      saveLocal(data);
+      setTimeout(function () { playFx(cur.d); notify(cur); }, 700);
+    }
+  }
+
+  // ============================================================
+  // 四、本機儲存：資料只存在這支裝置的瀏覽器／App 內，不上傳到任何伺服器
+  // ============================================================
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function isValidDate(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var d = new Date(s + 'T00:00:00');
+    return !isNaN(d.getTime()) && iso(d) === s;
+  }
+  function cleanName(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 20); }
+
+  function loadLocal() {
+    var d = lsGet(STORE_KEY);
+    if (!d || !isValidDate(d.retireDate)) return null;
+    return {
+      name: cleanName(d.name),
+      retireDate: d.retireDate,
+      startDate: isValidDate(d.startDate) ? d.startDate : d.retireDate,
+      celebratedMin: (typeof d.celebratedMin === 'number' && isFinite(d.celebratedMin)) ? d.celebratedMin : null
+    };
+  }
+  function saveLocal(d) { return lsSet(STORE_KEY, d); }
+
+  // 分享連結：把設定編進網址參數（r=退休日、s=起算日、n=稱呼、c=已慶祝到哪個里程碑）
+  function buildShareUrl() {
+    var d = state.data;
+    if (!d) return '';
+    var q = new URLSearchParams();
+    q.set('r', d.retireDate); q.set('s', d.startDate);
+    if (d.name) q.set('n', d.name);
+    if (d.celebratedMin !== null && d.celebratedMin !== undefined) q.set('c', String(d.celebratedMin));
+    return window.location.href.split('?')[0].split('#')[0] + '?' + q.toString();
+  }
+
+  // 開啟分享連結時匯入設定；若本機已有不同設定，先詢問再取代
+  function importFromUrl() {
+    try {
+      var q = new URLSearchParams(window.location.search);
+      var r = q.get('r');
+      if (!r) return;
+      var c = q.get('c');
+      var incoming = {
+        name: cleanName(q.get('n')),
+        retireDate: r,
+        startDate: q.get('s') || r,
+        celebratedMin: (c !== null && c !== '' && isFinite(Number(c)) && Number(c) >= 0 && Number(c) <= 100000) ? Number(c) : null
+      };
+      window.history.replaceState(null, '', window.location.pathname);   // 清掉網址參數，保持乾淨
+      if (!isValidDate(incoming.retireDate) || !isValidDate(incoming.startDate) || incoming.startDate > incoming.retireDate) {
+        setTimeout(function () { toast('分享連結的日期格式不正確'); }, 400);
+        return;
+      }
+      var cur = loadLocal();
+      if (!cur) { saveLocal(incoming); setTimeout(function () { toast('已帶入分享連結的設定'); }, 600); return; }
+      if (cur.retireDate === incoming.retireDate && cur.startDate === incoming.startDate && cur.name === incoming.name) return;
+      if (window.confirm('這個連結帶有另一組退休設定（退休日 ' + incoming.retireDate + '）。要改用它嗎？目前的設定會被取代。')) {
+        saveLocal(incoming);
+        setTimeout(function () { toast('已改用連結中的設定'); }, 600);
+      }
+    } catch (e) { /* 匯入失敗就維持現有設定 */ }
+  }
+
+  // ============================================================
+  // 五、慶祝動畫（日出／煙火／彩帶）
+  // ============================================================
+  var COLORS = ['#F2C879', '#E9A94F', '#F4EFE4', '#FFD98A', '#FF9F6B'];
+  var fxTimers = [], fxRaf = 0, fxOpen = false, fxCloseTimer = 0;
+  var particles = [];
+  var cw = 0, ch = 0, ctx2d = null;
+
+  function fxClear() {
+    fxTimers.forEach(clearTimeout); fxTimers = [];
+    if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = 0; }
+    particles = [];
+  }
+
+  function closeFx() {
+    if (!fxOpen) return;
+    fxOpen = false; fxClear();
+    var fx = $('fx');
+    fx.classList.add('closing');
+    clearTimeout(fxCloseTimer);
+    fxCloseTimer = setTimeout(function () { fx.classList.remove('open', 'closing'); }, 300);
+  }
+
+  function sunCenter() {
+    var r = document.querySelector('.fx-sun').getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  // 由 (x,y) 向外迸發一圈粒子；up = true 只往上半圈噴（日出）
+  function burst(x, y, n, speed, up, gravity) {
+    for (var i = 0; i < n; i++) {
+      var a = up ? -Math.PI * (0.05 + Math.random() * 0.9) : Math.random() * Math.PI * 2;
+      var s = speed * (0.35 + Math.random() * 0.75);
+      particles.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: gravity, drag: 0.995,
+        r: 1.5 + Math.random() * 2.6, c: COLORS[i % COLORS.length], life: 1, d: 0.008 + Math.random() * 0.012, rect: false });
+    }
+  }
+  function confetti(n) {
+    for (var i = 0; i < n; i++) {
+      particles.push({ x: Math.random() * cw, y: -20 - Math.random() * ch * 0.6, vx: (Math.random() - 0.5) * 1.6, vy: 1.5 + Math.random() * 2.5,
+        g: 0.02, drag: 0.999, w: 6 + Math.random() * 6, h: 3 + Math.random() * 5, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.25,
+        c: COLORS[i % COLORS.length], life: 1, d: 0.0022 + Math.random() * 0.002, rect: true });
+    }
+  }
+  function fireworks(count, gap) {
+    for (var k = 0; k < count; k++) {
+      fxTimers.push(setTimeout(function () {
+        burst(cw * (0.2 + Math.random() * 0.6), ch * (0.12 + Math.random() * 0.32), 70, 5.2, false, 0.06);
+      }, k * gap));
+    }
+  }
+
+  function fxFrame() {
+    if (!ctx2d) return;
+    ctx2d.clearRect(0, 0, cw, ch);
+    particles = particles.filter(function (p) { return p.life > 0; });
+    particles.forEach(function (p) {
+      p.vy += p.g; p.vx *= p.drag; p.x += p.vx; p.y += p.vy; p.life -= p.d;
+      ctx2d.globalAlpha = Math.max(p.life, 0);
+      ctx2d.fillStyle = p.c;
+      if (p.rect) {
+        p.rot += p.vr;
+        ctx2d.save(); ctx2d.translate(p.x, p.y); ctx2d.rotate(p.rot);
+        ctx2d.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx2d.restore();
+      } else {
+        ctx2d.beginPath(); ctx2d.arc(p.x, p.y, p.r, 0, 6.2832); ctx2d.fill();
+      }
+    });
+    ctx2d.globalAlpha = 1;
+    if (fxOpen) fxRaf = requestAnimationFrame(fxFrame);
+  }
+
+  function playFx(m) {
+    var s = findSpecial(m);
+    if (!s) return;
+    try {
+      var fx = $('fx');
+      var numEl = $('fxNum');
+      var canvas = $('fxCanvas');
+      fxClear();
+      clearTimeout(fxCloseTimer);
+
+      var name = state.data && state.data.name ? state.data.name : '';
+      var msg = s.msgs[Math.floor(Math.random() * s.msgs.length)];
+      $('fxKicker').textContent = s.kicker;
+      $('fxMsg').textContent = name ? (name + '，' + msg) : msg;
+
+      var isRetireDay = (m === 0);
+      $('fxNumWrap').style.display = isRetireDay ? 'none' : 'flex';
+      $('fxTitle').style.display = isRetireDay ? 'block' : 'none';
+      $('fxTitle').textContent = s.bigTitle || '';
+      numEl.classList.remove('pulse');
+
+      fx.classList.remove('open', 'closing');
+      void fx.offsetWidth;          // 強制重排，讓動畫可以重新開始
+      fx.classList.add('open');
+      fxOpen = true;
+
+      if (REDUCED) {                 // 減少動態：只顯示結果，不跑動畫
+        numEl.textContent = String(m);
+        fxTimers.push(setTimeout(closeFx, 6000));
+        return;
+      }
+
+      // 畫布尺寸（支援高解析螢幕）
+      var dpr = window.devicePixelRatio || 1;
+      cw = window.innerWidth; ch = window.innerHeight;
+      canvas.width = cw * dpr; canvas.height = ch * dpr;
+      ctx2d = canvas.getContext('2d');
+      if (ctx2d) ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fxRaf = requestAnimationFrame(fxFrame);
+
+      if (!isRetireDay) numEl.textContent = String(m + 1);   // 先顯示 m+1，再「破」到 m
+      fxTimers.push(setTimeout(function () {
+        if (!isRetireDay) { numEl.textContent = String(m); numEl.classList.add('pulse'); }
+        var c = sunCenter();
+        if (s.effect === 'sunrise') {
+          burst(c.x, c.y, 150, 8, true, 0.14);
+        } else if (s.effect === 'fireworks') {
+          burst(c.x, c.y, 60, 7, true, 0.14);
+          fireworks(5, 450);
+        } else {
+          confetti(180);
+          burst(c.x, c.y, 120, 8.5, true, 0.14);
+          fireworks(6, 500);
+        }
+        try { if (navigator.vibrate) navigator.vibrate(isRetireDay ? [60, 60, 60, 60, 140] : [40, 40, 40]); } catch (e) { /* 部分裝置不支援震動 */ }
+      }, 1600));
+      fxTimers.push(setTimeout(closeFx, isRetireDay ? 13000 : 8500));
+    } catch (e) {
+      closeFx();   // 動畫失敗不影響主畫面
+    }
+  }
+
+  // 通知（選用）：App 開啟、第一次跨過特別日子時提醒；需使用者先允許通知權限
+  function notify(s) {
+    try {
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+      var title = '退休倒數 · ' + s.title;
+      var opts = { body: s.msgs[0], icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'retire-' + s.d };
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function (reg) { reg.showNotification(title, opts); })
+          .catch(function () { try { new Notification(title, opts); } catch (e) { /* 略過 */ } });
+      } else {
+        new Notification(title, opts);
+      }
+    } catch (e) { /* 忽略 */ }
+  }
+
+  // ============================================================
+  // 六、設定抽屜與儲存
+  // ============================================================
+  function openSheet() {
+    var d = state.data;
+    $('nameInput').value = d && d.name ? d.name : '';
+    $('retireDate').value = d ? d.retireDate : '';
+    $('startDate').value = d ? (d.startDate || todayStr()) : todayStr();
+    setStatus('', false);
+    $('sheetBd').classList.add('open');
+    setTimeout(function () { try { (d ? $('retireDate') : $('nameInput')).focus(); } catch (e) { /* 略過 */ } }, 350);
+  }
+  function closeSheet() { $('sheetBd').classList.remove('open'); }
+  function setStatus(text, isErr) {
+    var el = $('saveStatus');
+    el.textContent = text;
+    el.classList.toggle('err', !!isErr);
+  }
+
+  function save() {
+    var retireDate = $('retireDate').value;
+    var startDate = $('startDate').value || todayStr();
+    if (!retireDate) { setStatus('請先選擇退休日期', true); $('retireDate').focus(); return; }
+    if (startDate > retireDate) { setStatus('起算日期不能晚於退休日期', true); return; }
+    var old = state.data;
+    var data = {
+      name: cleanName($('nameInput').value),
+      retireDate: retireDate,
+      startDate: startDate,
+      // 退休日期沒變就保留「已慶祝過」的紀錄；改了日期則重新倒數、重新慶祝
+      celebratedMin: (old && old.retireDate === retireDate && old.celebratedMin !== undefined) ? old.celebratedMin : null
+    };
+    var ok = saveLocal(data);
+    sessionCelebrated = {};
+    render(data);
+    closeSheet();
+    toast(ok ? '已儲存' : '無法寫入本機儲存空間，關閉後設定不會保留');
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* 略過 */ }
+  }
+
+  // ============================================================
+  // 七、分享、安裝到主畫面、Service Worker
+  // ============================================================
+  function doShare(url) {
+    var text = '一起來倒數退休日吧';
+    try {
+      if (navigator.share && url) { navigator.share({ title: '退休倒數', text: text, url: url }).catch(function () {}); return; }
+    } catch (e) { /* 改用複製 */ }
+    try {
+      if (url && navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(function () { toast('已複製連結，貼給朋友或傳到新手機即可'); },
+          function () { toast('無法複製，請手動複製網址列的連結'); });
+        return;
+      }
+    } catch (e) { /* 略過 */ }
+    toast('無法複製，請手動複製網址列的連結');
+  }
+  function share() {
+    var url = buildShareUrl();
+    if (!url) { toast('請先設定退休日期'); return; }
+    doShare(url);
+  }
+
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredPrompt = e; });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    $('installBtn').style.display = 'none';
+    $('installHint').textContent = '';
+    toast('已加入主畫面');
+  });
+
+  function isStandalone() {
+    try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; } catch (e) { return false; }
+  }
+  function installHelp() {
+    var ua = navigator.userAgent || '';
+    var msg;
+    if (/iPhone|iPad|iPod/.test(ua)) msg = '請用 Safari 開啟，點下方「分享」圖示，再選「加入主畫面」。';
+    else if (/Android/.test(ua)) msg = '點瀏覽器右上角選單「⋮」，選「安裝應用程式」或「新增至主畫面」。';
+    else msg = '請點網址列右側的安裝圖示，或從瀏覽器選單選「安裝退休倒數」。';
+    $('installHint').textContent = msg;
+  }
+
+  // 註冊 Service Worker：離線也能開啟（需 HTTPS 或 localhost；失敗不影響使用）
+  function registerSw() {
+    try {
+      if (!('serviceWorker' in navigator)) return;
+      var host = window.location.hostname;
+      var secure = window.location.protocol === 'https:' || host === 'localhost' || host === '127.0.0.1';
+      if (!secure) return;
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () { /* 略過 */ });
+      });
+    } catch (e) { /* 略過 */ }
+  }
+
+  // ============================================================
+  // 八、事件繫結與啟動
+  // ============================================================
+  $('openSettings').addEventListener('click', openSheet);
+  $('cancelBtn').addEventListener('click', closeSheet);
+  $('saveBtn').addEventListener('click', save);
+  $('sheetBd').addEventListener('click', function (e) { if (e.target === $('sheetBd')) closeSheet(); });
+  $('shareBtn').addEventListener('click', share);
+  $('fx').addEventListener('click', closeFx);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeFx(); closeSheet(); }
+    if (e.key === 'Enter' && $('sheetBd').classList.contains('open') && e.target && e.target.tagName === 'INPUT') save();
+  });
+  $('installBtn').addEventListener('click', function () {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+      return;
+    }
+    installHelp();
+  });
+  if (isStandalone()) $('installBtn').style.display = 'none';
+
+  if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+    $('notifyBtn').style.display = '';
+    $('notifyBtn').addEventListener('click', function () {
+      try { Notification.requestPermission().then(function () { $('notifyBtn').style.display = 'none'; toast('已開啟通知'); }); } catch (e) { /* 略過 */ }
+    });
+  }
+  // 回到前景時（例如隔天再開啟 App）重新計算天數
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && state.data) render(state.data); });
+
+  importFromUrl();
+  renderQuote();
+  var saved = loadLocal();
+  render(saved);
+  if (!saved) openSheet();
+  registerSw();
+})();
+</script>
+
+</body>
+</html>
