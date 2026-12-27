@@ -8,12 +8,16 @@
  *  - Google Fonts 字型也一併快取，離線時字型不會消失。
  *  - 使用者的退休日期存在 localStorage，與此檔無關，更新 Service Worker 不會影響資料。
  *
- * 更新網站內容後，建議把下面的 CACHE_VERSION 加 1，舊快取會在啟用時自動清除。
+ * 更新流程：
+ *  1. 每次更新網站內容，都要把下面的 VERSION 加 1（舊快取會在新版啟用時自動清除）。
+ *  2. 新版 Service Worker 安裝完成後會「等待」，不會直接接管；
+ *     App 內會跳出「有新版本可以使用」，使用者按「立即更新」後才切換並重新載入，
+ *     這樣不會在使用者操作到一半時突然換版。
  */
 'use strict';
 
-var CACHE_VERSION = 2;
-var CACHE = 'retire-countdown-v' + CACHE_VERSION;
+var VERSION = 3;   // ← 每次更新都要加 1
+var CACHE = 'retire-countdown-v' + VERSION;
 var SCOPE = self.registration.scope;
 
 // 預先快取的檔案（路徑相對於 sw.js，所以放在 GitHub Pages 的子路徑也能運作）
@@ -21,21 +25,27 @@ var CORE = [
   './',
   './index.html',
   './install.html',
-  './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './qr-install.png',
   './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png',
-  './icons/favicon-32.png',
-  './icons/install-qr.png'
+  './icons/favicon-32.png'
 ];
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE)
-      .then(function (cache) { return cache.addAll(CORE); })
-      .then(function () { return self.skipWaiting(); })
+      // cache: 'reload' 讓預先快取一定抓到最新檔案，不會存進瀏覽器的舊 HTTP 快取
+      .then(function (cache) { return cache.addAll(CORE.map(function (u) { return new Request(u, { cache: 'reload' }); })); })
+    // 注意：這裡不 skipWaiting，等使用者在 App 內按「立即更新」（見下方 message 事件）
   );
+});
+
+// App 內按下「立即更新」時，頁面會傳來 SKIP_WAITING，這時新版才接手
+self.addEventListener('message', function (event) {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', function (event) {

@@ -4,17 +4,32 @@
 <meta charset="UTF-8">
 <!-- ===== PWA 標頭：viewport-fit=cover、theme-color、iOS 全螢幕 App 設定 ===== -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101B33">
-<meta name="color-scheme" content="dark">
+<!-- 狀態列顏色與系統深／淺色同步 -->
+<meta name="theme-color" content="#101B33" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFF7E8" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
 <meta name="description" content="退休倒數計時器：倒數退休日，在特別的日子獻上特效與一句暖心的話。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="退休倒數">
 <title>退休倒數</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- iOS 啟動畫面（從主畫面開啟時顯示，避免閃白）：依螢幕尺寸各一張 -->
+<link rel="apple-touch-startup-image" href="splash/splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
@@ -33,10 +48,27 @@
     --line: rgba(244, 239, 228, 0.12);
     --track-bg: rgba(244, 239, 228, 0.14);
     --panel-bg: #16233E;
+    --gold-hover: #F2C879;      /* 主按鈕滑過的顏色 */
+    --quote: #D8DEE6;
+    --err: #FF9F8A;
+    --cs: dark;                 /* 表單控制項（日期選擇器）的配色 */
     --font-display: 'Fraunces', Georgia, 'Songti TC', 'Noto Serif TC', serif;
     --font-sans: 'Space Grotesk', 'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  /* ===== 淺色模式：跟隨系統設定自動切換（只改代幣，其餘樣式共用） ===== */
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg-deep: #FFF7E8; --bg-mid: #FBE6C6; --bg-low: #F4D2A3;
+      --gold: #E0912A;
+      --gold-soft: #9C5A08;     /* 淺底上的文字用深琥珀色，對比度才足夠 */
+      --gold-hover: #EBA94F;
+      --text-main: #1B2540; --text-muted: #475569;
+      --surface: rgba(27, 37, 64, 0.05); --surface-strong: rgba(27, 37, 64, 0.09);
+      --line: rgba(27, 37, 64, 0.14); --track-bg: rgba(27, 37, 64, 0.12);
+      --panel-bg: #FFFBF2; --quote: #2B3750; --err: #B3321B; --cs: light;
+    }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { margin: 0; background: var(--bg-deep); }
@@ -65,7 +97,7 @@
   .brand .ico { color: var(--gold-soft); width: 26px; height: 26px; }
   .brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .icon-btn {
-    width: 42px; height: 42px; border-radius: 50%;
+    width: 44px; height: 44px; border-radius: 50%;
     display: grid; place-items: center; padding: 0;
     color: var(--text-main); background: var(--surface); border: 1px solid var(--line);
     cursor: pointer; transition: transform .15s ease, background .2s ease, border-color .2s ease;
@@ -111,7 +143,7 @@
 
   .quote-card { display: flex; gap: 12px; align-items: flex-start; }
   .quote-card .ico { color: var(--gold-soft); margin-top: 2px; }
-  .quote-text { font-size: 15px; line-height: 1.7; color: #D8DEE6; }
+  .quote-text { font-size: 15px; line-height: 1.7; color: var(--quote); }
   .quote-cap { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
 
   .section-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 500; font-size: 18px; margin: 0 0 6px; }
@@ -145,14 +177,24 @@
   .btn:active { transform: scale(.97); }
   .btn:hover { border-color: var(--gold); background: rgba(233, 169, 79, .08); }
   .btn-primary { background: var(--gold); border-color: var(--gold); color: #17130A; font-weight: 600; }
-  .btn-primary:hover { background: var(--gold-soft); border-color: var(--gold-soft); }
+  .btn-primary:hover { background: var(--gold-hover); border-color: var(--gold-hover); }
   .btn-block { width: 100%; }
   .foot-actions { display: flex; flex-direction: column; gap: 10px; }
   .foot-note { font-size: 12px; line-height: 1.7; color: var(--text-muted); margin-top: 14px; text-align: center; }
   .install-hint { font-size: 13px; line-height: 1.6; color: var(--gold-soft); text-align: center; min-height: 0; }
   .net-chip { display: none; font-size: 12px; color: var(--gold-soft); text-align: center; margin-bottom: 10px; }
   .net-chip.show { display: block; }
-  .link-btn { background: none; border: 0; color: var(--gold-soft); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; padding: 4px; }
+  .link-btn { background: none; border: 0; color: var(--gold-soft); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px; transition: opacity .15s ease; }
+  .link-btn:active { opacity: .55; }
+  .btn-sm { font-size: 14px; min-height: 44px; padding: 8px 14px; flex: 1 1 auto; }
+  .btn-danger { color: var(--err); }
+  .btn-danger:hover { border-color: var(--err); background: transparent; }
+  .data-tools { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
+  .data-tools h3 { font-size: 13px; font-weight: 500; color: var(--text-muted); margin: 0 0 8px; }
+  .data-tools .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .notify-box { text-align: center; font-size: 13px; line-height: 1.7; color: var(--text-muted); padding: 2px 8px; }
+  .empty-cta { margin: 4px auto 14px; }
 
   /* ===== 底部抽屜（設定） ===== */
   .sheet-bd {
@@ -163,7 +205,7 @@
   .sheet {
     position: absolute; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto;
     background: var(--panel-bg); border: 1px solid var(--line); border-bottom: 0; border-radius: 26px 26px 0 0;
-    padding: 12px 22px calc(24px + var(--safe-bottom));
+    padding: 12px 22px calc(24px + var(--safe-bottom)); max-height: 92vh; max-height: 92dvh; overflow-y: auto;
     transform: translateY(100%); transition: transform .34s cubic-bezier(.2,.8,.2,1);
   }
   .sheet-bd.open .sheet { transform: none; }
@@ -174,11 +216,11 @@
   .field label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
   .field input {
     width: 100%; font-family: var(--font-sans); font-size: 16px; color: var(--text-main);
-    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; color-scheme: dark;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; color-scheme: var(--cs);
   }
   .field input:focus { border-color: var(--gold); outline: none; }
   .status-line { min-height: 18px; font-size: 13px; color: var(--gold-soft); margin: 4px 0 10px; }
-  .status-line.err { color: #FF9F8A; }
+  .status-line.err { color: var(--err); }
   .sheet-actions { display: flex; gap: 10px; }
   .sheet-actions .btn { flex: 1; }
 
@@ -189,9 +231,31 @@
     opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; max-width: 90vw; text-align: center;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.act { pointer-events: auto; padding-right: 6px; }
+  .toast .t-act { font: inherit; font-weight: 600; color: var(--gold-soft); background: none; border: 0; min-height: 44px; padding: 0 14px; margin: -10px 0 -10px 4px; cursor: pointer; border-radius: 999px; }
+  .toast .t-act:active { background: var(--surface-strong); }
+
+  /* ===== 自製確認對話框（取代原生 confirm） ===== */
+  .dlg-bd { position: fixed; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(8, 13, 26, .66); }
+  .dlg-bd.open { display: flex; animation: fx-in .2s ease forwards; opacity: 0; }
+  .dlg { width: 100%; max-width: 340px; background: var(--panel-bg); border: 1px solid var(--line); border-radius: 22px; padding: 22px 20px 16px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .dlg h2 { font-family: var(--font-display); font-weight: 500; font-size: 20px; margin: 0 0 8px; }
+  .dlg p { font-size: 14.5px; line-height: 1.7; color: var(--text-muted); margin: 0 0 16px; white-space: pre-line; }
+  .dlg-actions { display: flex; gap: 10px; }
+  .dlg-actions .btn { flex: 1; min-height: 44px; }
+
+  /* ===== 新版本提示條 ===== */
+  .upd { display: none; position: fixed; left: 12px; right: 12px; top: calc(10px + var(--safe-top)); z-index: 65; max-width: 436px; margin: 0 auto;
+    align-items: center; gap: 6px; background: var(--panel-bg); border: 1px solid var(--gold); border-radius: 18px; padding: 8px 8px 8px 16px; font-size: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+  .upd.show { display: flex; animation: pop .35s ease; }
+  .upd span { flex: 1; min-width: 0; }
+  .upd .btn { min-height: 44px; padding: 8px 16px; font-size: 14px; }
+  .upd .link-btn { padding: 0 10px; }
 
   /* ===== 特別日子過關動畫（日出 / 煙火 / 彩帶） ===== */
   .fx {
+    --gold-soft: #F2C879; --text-main: #F4EFE4; --line: rgba(244, 239, 228, 0.18); --gold-hover: #F2C879;
     position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: flex-start;
     padding-top: calc(11vh + var(--safe-top));
     background: linear-gradient(180deg, #0B1428 0%, #1E3354 48%, #7A5A3E 78%, #C9803A 100%);
@@ -233,6 +297,7 @@
     .fx.open .fx-sun { animation: none; transform: translateY(18%); }
     .fx-num.pulse, .skeleton, .badge.show { animation: none; }
     .track-fill, .sun, .sheet, .sheet-bd { transition: none; }
+    .upd.show, .dlg-bd.open { animation: none; opacity: 1; }
   }
 </style>
 </head>
@@ -296,6 +361,7 @@
     <div class="hero skeleton" id="heroNumber">—</div>
     <div class="hero-unit" id="heroUnit">天</div>
     <div class="breakdown" id="breakdown">載入中…</div>
+    <button class="btn btn-primary empty-cta" id="emptyCta" type="button" style="display:none;"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>設定退休日期</button>
     <div class="track">
       <div class="track-fill" id="trackFill" style="width:0%"></div>
       <div class="sun" id="sun" style="left:0%"></div>
@@ -320,7 +386,10 @@
   <section class="foot-actions">
     <button class="btn btn-block" id="installBtn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-install"/></svg>加入手機主畫面</button>
     <div class="install-hint" id="installHint"></div>
-    <button class="link-btn" id="notifyBtn" type="button" style="display:none;">開啟特別日子的瀏覽器通知</button>
+    <div class="notify-box" id="notifyBox">
+      <div id="notifyText"></div>
+      <button class="link-btn" id="notifyBtn" type="button" style="display:none;">開啟特別日子的通知</button>
+    </div>
   </section>
   <div class="foot-note" id="footNote">資料只存在這支裝置上，不會上傳到任何伺服器。<br>要換手機或給朋友用，按右上角「分享」複製連結，在另一支手機開啟就會帶入同樣的日期。</div>
   <div class="foot-note"><a class="link-btn" href="install.html">給親朋好友的安裝教學（QR Code）</a></div>
@@ -362,10 +431,38 @@
       <button class="btn" id="cancelBtn" type="button">取消</button>
       <button class="btn btn-primary" id="saveBtn" type="button">儲存</button>
     </div>
+    <div class="data-tools">
+      <h3>資料備份與管理</h3>
+      <div class="row">
+        <button class="btn btn-sm" id="exportBtn" type="button">匯出備份</button>
+        <button class="btn btn-sm" id="importBtn" type="button">匯入備份</button>
+        <button class="btn btn-sm btn-danger" id="resetBtn" type="button">清除資料</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none;">
+    </div>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
+
+<!-- ===== 自製確認對話框 ===== -->
+<div class="dlg-bd" id="dlgBd">
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgMsg">
+    <h2 id="dlgTitle"></h2>
+    <p id="dlgMsg"></p>
+    <div class="dlg-actions">
+      <button class="btn" id="dlgCancel" type="button">取消</button>
+      <button class="btn btn-primary" id="dlgOk" type="button">確定</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 新版本提示 ===== -->
+<div class="upd" id="updBar" role="alert">
+  <span>有新版本可以使用</span>
+  <button class="btn btn-primary" id="updNow" type="button">立即更新</button>
+  <button class="link-btn" id="updLater" type="button">稍後</button>
+</div>
 
 <script>
 (function () {
@@ -462,13 +559,47 @@
     return null;
   }
 
+  // 提示條。可選：帶一顆動作按鈕（例如「復原」），帶按鈕時停留較久
   var toastTimer = 0;
-  function toast(msg) {
+  function toast(msg, actLabel, actFn) {
     var t = $('toast');
     t.textContent = msg;
+    t.classList.remove('act');
+    if (actLabel && actFn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 't-act'; b.textContent = actLabel;
+      b.addEventListener('click', function () {
+        t.classList.remove('show', 'act');
+        try { actFn(); } catch (e) { /* 略過 */ }
+      });
+      t.appendChild(b);
+      t.classList.add('act');
+    }
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    toastTimer = setTimeout(function () { t.classList.remove('show', 'act'); }, actFn ? 7000 : 2200);
+  }
+
+  // 自製確認對話框（取代原生 confirm）。opt = { title, msg, okText, cancelText, danger }
+  var dlgCb = null, dlgPrevFocus = null;
+  function askConfirm(opt, onOk) {
+    $('dlgTitle').textContent = opt.title || '請確認';
+    $('dlgMsg').textContent = opt.msg || '';
+    $('dlgOk').textContent = opt.okText || '確定';
+    $('dlgCancel').textContent = opt.cancelText || '取消';
+    $('dlgOk').classList.toggle('btn-primary', !opt.danger);
+    $('dlgOk').classList.toggle('btn-danger', !!opt.danger);
+    dlgCb = onOk;
+    dlgPrevFocus = document.activeElement;
+    $('dlgBd').classList.add('open');
+    setTimeout(function () { try { $('dlgCancel').focus(); } catch (e) { /* 略過 */ } }, 30);
+  }
+  function closeDlg(ok) {
+    if (!$('dlgBd').classList.contains('open')) return;
+    $('dlgBd').classList.remove('open');
+    var cb = dlgCb; dlgCb = null;
+    try { if (dlgPrevFocus && dlgPrevFocus.focus) dlgPrevFocus.focus(); } catch (e) { /* 略過 */ }
+    if (ok && cb) { try { cb(); } catch (e) { /* 略過 */ } }
   }
 
   // ============================================================
@@ -548,7 +679,8 @@
       $('heroNumber').textContent = '—';
       $('heroNumber').classList.remove('skeleton', 'small');
       $('heroUnit').textContent = '尚未設定';
-      $('breakdown').textContent = '點右上角的日曆，設定你的退休日期';
+      $('breakdown').textContent = '先設定退休日期，就能開始倒數';
+      $('emptyCta').style.display = '';
       $('trackFill').style.width = '0%';
       $('sun').style.left = '0%';
       $('progressLabel').textContent = '';
@@ -557,6 +689,7 @@
       return;
     }
 
+    $('emptyCta').style.display = 'none';
     $('whoLine').textContent = data.name ? (data.name + '的退休倒數') : '退休倒數';
 
     var now = new Date();
@@ -670,12 +803,74 @@
       }
       var cur = loadLocal();
       if (!cur) { saveLocal(incoming); setTimeout(function () { toast('已帶入分享連結的設定'); }, 600); return; }
-      if (cur.retireDate === incoming.retireDate && cur.startDate === incoming.startDate && cur.name === incoming.name) return;
-      if (window.confirm('這個連結帶有另一組退休設定（退休日 ' + incoming.retireDate + '）。要改用它嗎？目前的設定會被取代。')) {
-        saveLocal(incoming);
-        setTimeout(function () { toast('已改用連結中的設定'); }, 600);
-      }
+      if (sameData(cur, incoming)) return;
+      askConfirm({
+        title: '改用連結裡的設定？',
+        msg: '這個連結帶有另一組退休設定（退休日 ' + incoming.retireDate + '）。\n目前的設定會被取代，之後還能按「復原」找回。',
+        okText: '改用連結設定', cancelText: '保留目前的'
+      }, function () { applyData(incoming, '已改用連結中的設定'); });
     } catch (e) { /* 匯入失敗就維持現有設定 */ }
+  }
+
+  function sameData(a, b) { return a.retireDate === b.retireDate && a.startDate === b.startDate && a.name === b.name; }
+
+  // 套用新資料；若原本有資料，提示條附「復原」
+  function applyData(next, msg) {
+    var prev = loadLocal();
+    var ok = saveLocal(next);
+    sessionCelebrated = {};
+    render(next);
+    toast(ok ? msg : '無法寫入本機儲存空間，關閉後設定不會保留', prev ? '復原' : null, prev ? function () {
+      saveLocal(prev); sessionCelebrated = {}; render(prev); toast('已復原');
+    } : null);
+  }
+
+  // ---- 備份：匯出 / 匯入 / 清除 ----
+  function exportBackup() {
+    var d = state.data;
+    if (!d) { toast('還沒有設定可以備份'); return; }
+    try {
+      var payload = { app: 'retire-countdown', version: 3, exportedAt: new Date().toISOString(), data: d };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'retire-countdown-backup.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) { /* 略過 */ } }, 1000);
+      toast('已匯出備份檔');
+    } catch (e) { toast('這個瀏覽器無法匯出，請改用右上角「分享」複製連結當備份'); }
+  }
+  function importBackupFile(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onerror = function () { toast('讀不到這個檔案'); };
+    fr.onload = function () {
+      try {
+        var obj = JSON.parse(String(fr.result));
+        var d = obj && obj.app === 'retire-countdown' ? obj.data : null;
+        if (!d || !isValidDate(d.retireDate)) throw new Error('bad');
+        var next = {
+          name: cleanName(d.name), retireDate: d.retireDate,
+          startDate: isValidDate(d.startDate) && d.startDate <= d.retireDate ? d.startDate : d.retireDate,
+          celebratedMin: (typeof d.celebratedMin === 'number' && isFinite(d.celebratedMin) && d.celebratedMin >= 0) ? d.celebratedMin : null
+        };
+        var cur = loadLocal();
+        var go = function () { closeSheet(); applyData(next, '已匯入備份'); };
+        if (cur && !sameData(cur, next)) {
+          askConfirm({ title: '匯入這份備份？', msg: '目前的設定會被備份檔取代（退休日 ' + next.retireDate + '），之後還能按「復原」找回。', okText: '匯入', cancelText: '取消' }, go);
+        } else { go(); }
+      } catch (e) { toast('這不是有效的備份檔，請選擇之前匯出的 .json'); }
+    };
+    fr.readAsText(file);
+  }
+  function resetAll() {
+    askConfirm({ title: '清除所有資料？', msg: '退休日期、稱呼與慶祝紀錄都會從這支裝置刪除。\n清除後 7 秒內可以按「復原」。', okText: '清除', cancelText: '先不要', danger: true }, function () {
+      var prev = loadLocal();
+      try { window.localStorage.removeItem(STORE_KEY); } catch (e) { /* 略過 */ }
+      sessionCelebrated = {};
+      closeSheet(); render(null);
+      toast('已清除資料', prev ? '復原' : null, prev ? function () { saveLocal(prev); render(prev); toast('已復原'); } : null);
+    });
   }
 
   // ============================================================
@@ -818,7 +1013,7 @@
     try {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
       var title = '退休倒數 · ' + s.title;
-      var opts = { body: s.msgs[0], icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'retire-' + s.d };
+      var opts = { body: s.msgs[0], icon: 'icon-192.png', badge: 'icon-192.png', tag: 'retire-' + s.d };
       if (navigator.serviceWorker && navigator.serviceWorker.ready) {
         navigator.serviceWorker.ready.then(function (reg) { reg.showNotification(title, opts); })
           .catch(function () { try { new Notification(title, opts); } catch (e) { /* 略過 */ } });
@@ -864,7 +1059,10 @@
     sessionCelebrated = {};
     render(data);
     closeSheet();
-    toast(ok ? '已儲存' : '無法寫入本機儲存空間，關閉後設定不會保留');
+    var canUndo = ok && old && !sameData(old, data);
+    toast(ok ? '已儲存' : '無法寫入本機儲存空間，關閉後設定不會保留', canUndo ? '復原' : null, canUndo ? function () {
+      saveLocal(old); sessionCelebrated = {}; render(old); toast('已復原');
+    } : null);
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* 略過 */ }
   }
 
@@ -895,6 +1093,7 @@
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredPrompt = e; });
   window.addEventListener('appinstalled', function () {
     deferredPrompt = null;
+    try { renderNotify(); } catch (e) { /* 略過 */ }
     $('installBtn').style.display = 'none';
     $('installHint').textContent = '';
     toast('已加入主畫面');
@@ -912,6 +1111,34 @@
     $('installHint').textContent = msg;
   }
 
+  var swReg = null, updateAccepted = false, reloading = false;
+  function showUpdate() { $('updBar').classList.add('show'); }
+  function applyUpdate() {
+    updateAccepted = true;
+    var w = swReg && swReg.waiting;
+    if (w) { try { w.postMessage({ type: 'SKIP_WAITING' }); return; } catch (e) { /* 改用重新整理 */ } }
+    window.location.reload();
+  }
+
+  // 通知狀態：支援／未決定／已允許／被封鎖，每一種都有說明與下一步
+  function renderNotify() {
+    var txt = $('notifyText'), btn = $('notifyBtn');
+    btn.style.display = 'none';
+    var ua = navigator.userAgent || '';
+    if (typeof Notification === 'undefined') {
+      txt.textContent = (/iPhone|iPad|iPod/.test(ua) && !isStandalone())
+        ? 'iPhone 要先「加入主畫面」，再從主畫面圖示開啟，才能開啟通知（需 iOS 16.4 以上）。'
+        : '這個瀏覽器不支援通知。不影響使用，開啟 App 時仍會看到慶祝動畫。';
+    } else if (Notification.permission === 'default') {
+      txt.textContent = '想在特別日子收到提醒嗎？';
+      btn.style.display = '';
+    } else if (Notification.permission === 'granted') {
+      txt.textContent = '通知已開啟：到了特別日子，開啟 App 時會同時收到提醒。';
+    } else {
+      txt.textContent = '通知被封鎖了。要開啟的話，請到瀏覽器或系統設定的「網站設定 → 通知」允許本網站，再回來重新整理。';
+    }
+  }
+
   // 註冊 Service Worker：離線也能開啟（需 HTTPS 或 localhost；失敗不影響使用）
   function registerSw() {
     try {
@@ -920,7 +1147,28 @@
       var secure = window.location.protocol === 'https:' || host === 'localhost' || host === '127.0.0.1';
       if (!secure) return;
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () { /* 略過 */ });
+        navigator.serviceWorker.register('./sw.js').then(function (reg) {
+          swReg = reg;
+          // 頁面開啟時就已經有等待中的新版（上次沒按更新）
+          if (reg.waiting && navigator.serviceWorker.controller) showUpdate();
+          reg.addEventListener('updatefound', function () {
+            var w = reg.installing;
+            if (!w) return;
+            w.addEventListener('statechange', function () {
+              if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdate();
+            });
+          });
+          // 回到前景時主動檢查有沒有新版
+          document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) { try { reg.update().catch(function () {}); } catch (e) { /* 略過 */ } }
+          });
+        }).catch(function () { /* 略過 */ });
+      });
+      // 使用者按下「立即更新」、新版接手後才重新載入一次
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!updateAccepted || reloading) return;
+        reloading = true;
+        window.location.reload();
       });
     } catch (e) { /* 略過 */ }
   }
@@ -935,6 +1183,15 @@
   $('shareBtn').addEventListener('click', share);
   $('fx').addEventListener('click', closeFx);
   document.addEventListener('keydown', function (e) {
+    if ($('dlgBd').classList.contains('open')) {
+      if (e.key === 'Escape') closeDlg(false);
+      if (e.key === 'Tab') {   // 對話框內只有兩顆按鈕：Tab 在它們之間循環
+        var first = $('dlgCancel'), last = $('dlgOk');
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+      return;
+    }
     if (e.key === 'Escape') { closeFx(); closeSheet(); }
     if (e.key === 'Enter' && $('sheetBd').classList.contains('open') && e.target && e.target.tagName === 'INPUT') save();
   });
@@ -948,12 +1205,25 @@
   });
   if (isStandalone()) $('installBtn').style.display = 'none';
 
-  if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-    $('notifyBtn').style.display = '';
-    $('notifyBtn').addEventListener('click', function () {
-      try { Notification.requestPermission().then(function () { $('notifyBtn').style.display = 'none'; toast('已開啟通知'); }); } catch (e) { /* 略過 */ }
-    });
-  }
+  $('notifyBtn').addEventListener('click', function () {
+    try {
+      Notification.requestPermission().then(function (p) {
+        renderNotify();
+        toast(p === 'granted' ? '已開啟通知' : '沒有開啟通知');
+      });
+    } catch (e) { renderNotify(); }
+  });
+  renderNotify();
+  $('emptyCta').addEventListener('click', openSheet);
+  $('exportBtn').addEventListener('click', exportBackup);
+  $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function () { importBackupFile(this.files && this.files[0]); this.value = ''; });
+  $('resetBtn').addEventListener('click', resetAll);
+  $('dlgOk').addEventListener('click', function () { closeDlg(true); });
+  $('dlgCancel').addEventListener('click', function () { closeDlg(false); });
+  $('dlgBd').addEventListener('click', function (e) { if (e.target === $('dlgBd')) closeDlg(false); });
+  $('updNow').addEventListener('click', applyUpdate);
+  $('updLater').addEventListener('click', function () { $('updBar').classList.remove('show'); });
   // 回到前景時（例如隔天再開啟 App）重新計算天數
   document.addEventListener('visibilitychange', function () { if (!document.hidden && state.data) render(state.data); });
 
