@@ -135,6 +135,17 @@
   .ticker-cap { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
   .ticker-num { font-family: var(--font-sans); font-weight: 500; font-size: 22px; letter-spacing: .02em; color: var(--gold-soft);
     font-variant-numeric: tabular-nums; min-height: 30px; white-space: nowrap; }
+  .info { max-height: 88vh; max-height: 88dvh; text-align: left; }
+  .info h3 { font-size: 15px; font-weight: 600; margin: 18px 0 6px; color: var(--gold-soft); }
+  .info p, .info li { font-size: 14.5px; line-height: 1.8; margin: 0 0 8px; }
+  .info ul { margin: 0 0 8px; padding-left: 1.3em; }
+  .info .lead { font-size: 16px; line-height: 1.7; }
+  .info .live { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin: 4px 0 4px; font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
+  .beat-tbl { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 4px 0 8px; text-align: center; }
+  .beat-tbl th, .beat-tbl td { padding: 6px 2px; border-bottom: 1px solid var(--line); }
+  .beat-tbl th { text-align: left; font-weight: 500; color: var(--text-muted); white-space: nowrap; padding-right: 6px; }
+  .info .src { margin: 14px 0 12px; font-size: 12px; color: var(--text-muted); display: flex; flex-wrap: wrap; align-items: center; }
+  .info .src .link-btn { padding: 0 10px; }
   .beat { margin-top: 12px; }
   .beat-num { font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; min-height: 26px; letter-spacing: .02em; }
   .beat-sub.eff { margin-top: 10px; }
@@ -353,6 +364,10 @@
     <circle class="duo" cx="12" cy="12" r="6"/>
     <path class="ln" d="M4 12a8 8 0 1 0 2.5-5.8M4 4.5V8.5H8"/>
   </symbol>
+  <symbol id="i-info" viewBox="0 0 24 24">
+    <circle class="duo" cx="12" cy="12" r="9"/>
+    <path class="ln" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 7.6v.1"/>
+  </symbol>
   <symbol id="i-bell" viewBox="0 0 24 24">
     <path class="duo" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/>
     <path class="ln" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>
@@ -372,15 +387,16 @@
     <div class="hero skeleton" id="heroNumber">—</div>
     <div class="hero-unit" id="heroUnit">天</div>
     <div class="breakdown" id="breakdown">載入中…</div>
-    <div class="ticker" id="ticker" aria-hidden="true">
+    <div class="ticker" id="ticker">
       <div class="ticker-cap" id="tickerCap">精準倒數 · 到下班時間</div>
-      <div class="ticker-num" id="tickerNum"></div>
+      <div class="ticker-num" id="tickerNum" aria-hidden="true"></div>
       <div class="beat">
         <div class="ticker-cap">Swatch 網際網路時間（全球統一、無時區）</div>
-        <div class="beat-num" id="beatNow"></div>
+        <div class="beat-num" id="beatNow" aria-hidden="true"></div>
         <div class="beat-sub" id="beatSub"></div>
       </div>
       <div class="beat-sub eff" id="effLine"></div>
+      <button class="link-btn" id="beatInfoBtn" type="button" aria-haspopup="dialog"><svg class="ico" style="width:18px;height:18px;margin-right:4px" aria-hidden="true"><use href="#i-info"/></svg>什麼是 .beat？</button>
     </div>
     <button class="btn btn-primary empty-cta" id="emptyCta" type="button" style="display:none;"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>設定退休日期</button>
     <div class="track">
@@ -465,6 +481,48 @@
       </div>
       <input type="file" id="importFile" accept="application/json,.json" style="display:none;">
     </div>
+  </div>
+</div>
+
+<!-- ===== .beat 科普說明 ===== -->
+<div class="sheet-bd" id="infoBd">
+  <div class="sheet info" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <div class="sheet-handle"></div>
+    <h2 id="infoTitle"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>什麼是 .beat？</h2>
+    <p class="lead">把一天切成 <b>1000 等份</b>、全世界<b>同一個數字</b>的時間，沒有時區。</p>
+
+    <div class="live" id="infoLive"></div>
+
+    <h3>它從哪來</h3>
+    <p>1998 年 10 月 23 日，瑞士鐘錶品牌 Swatch 在 Junior Summit '98 發表「Swatch 網際網路時間」，作為 .beat 手錶的行銷企劃，1999 年推出對應的手錶。想法很直接：上網聯絡的人分布在不同時區，「現在幾點」每個人都不一樣，那就讓全世界看同一個數字。</p>
+
+    <h3>規則只有四條</h3>
+    <ul>
+      <li>一天 = <b>1000 個 .beat</b>，寫成 <b>@000 ～ @999</b>。</li>
+      <li>1 個 .beat = <b>86.4 秒</b>（1 分 26.4 秒）。</li>
+      <li>以 Swatch 總部所在地瑞士比爾（Biel/Bienne）的 <b>BMT</b> 為準，也就是 UTC+1。</li>
+      <li><b>@000 = 瑞士的午夜</b>，而且從來不實施日光節約時間。</li>
+    </ul>
+
+    <h3>台灣怎麼換算</h3>
+    <p>台灣比 BMT 快 7 小時，所以 <b>@000 = 台灣早上 07:00</b>。</p>
+    <table class="beat-tbl">
+      <tr><th>台灣時間</th><td>07:00</td><td>12:00</td><td>17:00</td><td>22:00</td><td>00:00</td></tr>
+      <tr><th>.beat</th><td>@000</td><td>@208</td><td>@416</td><td>@625</td><td>@708</td></tr>
+    </table>
+    <p>心算：從早上 07:00 起算，經過幾分鐘，除以 1.44，就是目前的 .beat。</p>
+
+    <h3>畫面上為什麼有小數點</h3>
+    <p>Swatch 本身沒有定義比 .beat 更小的單位。像 <b>@416.66</b> 的小數，是網路上常見的延伸寫法（百分之一 .beat，約 0.864 秒），這裡拿來讓數字像碼錶一樣跳動。</p>
+
+    <h3>後來怎麼了</h3>
+    <p>它沒有成為主流。CNN.com 曾在 1999 年採用，ICQ、遊戲《Phantasy Star Online》等少數地方也用過；Swatch 已不再主打 .beat 手錶，不過 2016 年的 Touch Zero Two 仍保留網際網路時間功能。</p>
+
+    <h3>為什麼放在退休倒數裡</h3>
+    <p>好玩之外也有點用：你的下班時刻是 <b id="infoTarget">@416</b>，不管朋友人在哪個時區，看到的都是同一個數字，不用再換算時差。</p>
+
+    <p class="src">資料來源：<a class="link-btn" href="https://en.wikipedia.org/wiki/Swatch_Internet_Time" target="_blank" rel="noopener">Wikipedia · Swatch Internet Time</a><a class="link-btn" href="https://www.swatch.com/en-en/internet-time.html" target="_blank" rel="noopener">Swatch 官方說明</a></p>
+    <button class="btn btn-primary btn-block" id="infoClose" type="button">知道了</button>
   </div>
 </div>
 
@@ -713,6 +771,25 @@
     if (withCenti) txt += '.' + pad2(Math.floor((b - i) * 100));
     return txt;
   }
+  // ---- .beat 科普說明面板 ----
+  function openInfo() {
+    var n = new Date();
+    $('infoLive').textContent = '此刻台灣時間 ' + pad2(n.getHours()) + ':' + pad2(n.getMinutes()) + ' = ' + fmtBeat(beatOf(n.getTime()), true) + ' .beat';
+    var d = state.data, tgt = '@416';
+    try {
+      if (d) {
+        var t = isValidTime(d.retireTime) ? d.retireTime : DEFAULT_TIME;
+        var last = parseDate(d.retireDate); last.setDate(last.getDate() - 1);
+        last.setHours(parseInt(t.slice(0, 2), 10), parseInt(t.slice(3, 5), 10), 0, 0);
+        tgt = fmtBeat(beatOf(last.getTime()), true);
+      }
+    } catch (e) { /* 用預設值 */ }
+    $('infoTarget').textContent = tgt;
+    $('infoBd').classList.add('open');
+    $('infoBd').querySelector('.sheet').scrollTop = 0;
+  }
+  function closeInfo() { $('infoBd').classList.remove('open'); }
+
   function tickStop() {
     if (tickRaf) { cancelAnimationFrame(tickRaf); tickRaf = 0; }
     if (tickTimer) { clearTimeout(tickTimer); tickTimer = 0; }
@@ -1294,7 +1371,7 @@
       }
       return;
     }
-    if (e.key === 'Escape') { closeFx(); closeSheet(); }
+    if (e.key === 'Escape') { closeFx(); closeSheet(); closeInfo(); }
     if (e.key === 'Enter' && $('sheetBd').classList.contains('open') && e.target && e.target.tagName === 'INPUT') save();
   });
   $('installBtn').addEventListener('click', function () {
@@ -1317,6 +1394,9 @@
   });
   renderNotify();
   $('emptyCta').addEventListener('click', openSheet);
+  $('beatInfoBtn').addEventListener('click', openInfo);
+  $('infoClose').addEventListener('click', closeInfo);
+  $('infoBd').addEventListener('click', function (e) { if (e.target === $('infoBd')) closeInfo(); });
   $('exportBtn').addEventListener('click', exportBackup);
   $('importBtn').addEventListener('click', function () { $('importFile').click(); });
   $('importFile').addEventListener('change', function () { importBackupFile(this.files && this.files[0]); this.value = ''; });

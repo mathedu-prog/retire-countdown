@@ -16,7 +16,7 @@
  */
 'use strict';
 
-var VERSION = 7;   // ← 每次更新都要加 1
+var VERSION = 8;   // ← 每次更新都要加 1
 var CACHE = 'retire-countdown-v' + VERSION;
 var SCOPE = self.registration.scope;
 
