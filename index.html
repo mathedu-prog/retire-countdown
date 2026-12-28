@@ -150,7 +150,7 @@
   .dial-card { text-align: center; }
   .dial-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; text-align: left; }
   .dial-head > span:first-child { font-size: 15px; font-weight: 500; color: var(--text-main); }
-  .dial-btn { display: block; margin: 0 auto; padding: 0; border: 0; background: none; width: min(100%, 300px); cursor: pointer; border-radius: 50%; transition: transform .15s ease; }
+  .dial-btn { display: block; margin: 0 auto; padding: 0; border: 0; background: none; width: min(100%, 340px); cursor: pointer; border-radius: 50%; transition: transform .15s ease; }
   .dial-btn:active { transform: scale(.985); }
   .dial-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
   #dial { display: block; width: 100%; height: auto; }
@@ -178,6 +178,14 @@
     --tick:#C9D3E0; --num:#EAF0F7; --rom:#DDB75F; --btick:#C9A24E; --ring:rgba(221,183,95,.55); --guil:rgba(150,185,235,.16);
     --hand:#E6F7EE; --hand-s:#7F9C92; --beat:#EDBE55; --beat-s:#9A7222; --sec:#EDBE55;
     --mark:#F2C65E; --mark-s:#8A6414; --hub1:#F1F4F8; --hub2:#8E98A4; --hub-dot:#0E1728; }
+  .tabs { display: flex; gap: 4px; padding: 4px; margin: 0 0 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+  .tabs button { flex: 1; font: inherit; font-size: 15px; color: var(--text-muted); background: none; border: 0; border-radius: 999px; min-height: 44px; cursor: pointer; transition: background .2s ease, color .2s ease, transform .15s ease; }
+  .tabs button:active { transform: scale(.97); }
+  .tabs button[aria-selected="true"] { background: var(--gold); color: #17130A; font-weight: 600; }
+  .tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  [role="tabpanel"][hidden] { display: none; }
+  .beat-card { text-align: center; }
+  .beat-card .dial-note { margin-top: 12px; }
   .dial-switch { display: inline-flex; gap: 4px; margin: 10px auto 0; padding: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
   .dial-switch button { font: inherit; font-size: 14px; color: var(--text-muted); background: none; border: 0; border-radius: 999px; min-height: 44px; min-width: 72px; padding: 0 14px; cursor: pointer; transition: background .2s ease, color .2s ease, transform .15s ease; }
   .dial-switch button:active { transform: scale(.96); }
@@ -359,7 +367,7 @@
     .fx-num.pulse, .skeleton, .badge.show { animation: none; }
     .track-fill, .sun, .sheet, .sheet-bd { transition: none; }
     .upd.show, .dlg-bd.open { animation: none; opacity: 1; }
-    .dial-switch button, .dial-btn { transition: none; }
+    .dial-switch button, .dial-btn, .tabs button { transition: none; }
   }
 </style>
 </head>
@@ -421,6 +429,14 @@
     <button class="icon-btn" id="openSettings" type="button" aria-label="設定退休日期"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></button>
   </header>
 
+  <!-- 兩個分頁：倒數／錶盤（錶盤獨立一頁，一打開就能完整看到） -->
+  <div class="tabs" role="tablist" aria-label="畫面切換">
+    <button type="button" role="tab" id="tabCount" aria-selected="true" aria-controls="panelCount" data-tab="count">倒數</button>
+    <button type="button" role="tab" id="tabDial" aria-selected="false" aria-controls="panelDial" data-tab="dial" tabindex="-1">錶盤</button>
+  </div>
+
+  <div id="panelCount" role="tabpanel" aria-labelledby="tabCount">
+
   <section class="card hero-card" id="heroCard" aria-live="polite">
     <div class="eyebrow" id="eyebrow">距離退休還有</div>
     <div class="badge" id="milestoneBadge"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg><span id="badgeText"></span></div>
@@ -430,13 +446,6 @@
     <div class="ticker" id="ticker">
       <div class="ticker-cap" id="tickerCap">精準倒數 · 到下班時間</div>
       <div class="ticker-num" id="tickerNum" aria-hidden="true"></div>
-      <div class="beat">
-        <div class="ticker-cap">Swatch 網際網路時間（全球統一、無時區）</div>
-        <div class="beat-num" id="beatNow" aria-hidden="true"></div>
-        <div class="beat-sub" id="beatSub"></div>
-      </div>
-      <div class="beat-sub eff" id="effLine"></div>
-      <button class="link-btn" id="beatInfoBtn" type="button" aria-haspopup="dialog"><svg class="ico" style="width:18px;height:18px;margin-right:4px" aria-hidden="true"><use href="#i-info"/></svg>什麼是 .beat？</button>
     </div>
     <button class="btn btn-primary empty-cta" id="emptyCta" type="button" style="display:none;"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>設定退休日期</button>
     <div class="track">
@@ -446,6 +455,23 @@
     <div class="progress-label" id="progressLabel"></div>
   </section>
 
+
+  <section class="card quote-card" aria-label="今日一句">
+    <svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg>
+    <div>
+      <div class="quote-cap">今日一句</div>
+      <div class="quote-text" id="quoteText"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="特別日子">
+    <h2 class="section-title"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg>特別日子</h2>
+    <p class="section-sub">已達成的日子可以點一下，重看當時的慶祝動畫。</p>
+    <ul class="timeline" id="timeline"></ul>
+  </section>
+  </div>
+
+  <div id="panelDial" role="tabpanel" aria-labelledby="tabDial" hidden>
   <!-- ===== 錶盤：外圈 12 小時、內圈 Swatch .beat（靈感來自法國大革命時期的雙刻度十進位懷錶） ===== -->
   <section class="card dial-card" id="dialCard" aria-label="錶盤">
     <div class="dial-head"><span>錶盤</span><span class="dial-sub">外圈 12 小時 · 內圈 .beat</span></div>
@@ -489,22 +515,16 @@
       <button type="button" role="radio" aria-checked="false" data-dial="ivory">象牙白</button>
       <button type="button" role="radio" aria-checked="false" data-dial="night">夜間銀</button>
     </div>
+  </section>
+  <section class="card beat-card" aria-label="Swatch 網際網路時間">
+    <div class="ticker-cap">Swatch 網際網路時間（全球統一、無時區）</div>
+    <div class="beat-num" id="beatNow" aria-hidden="true"></div>
+    <div class="beat-sub" id="beatSub"></div>
+    <div class="beat-sub eff" id="effLine"></div>
+    <button class="link-btn" id="beatInfoBtn" type="button" aria-haspopup="dialog"><svg class="ico" style="width:18px;height:18px;margin-right:4px" aria-hidden="true"><use href="#i-info"/></svg>什麼是 .beat？</button>
     <p class="dial-note">金色粗針是 .beat，內圈每一大格 100 個（X ＝ @000，台灣早上 07:00）。設定退休日後，外圈會出現金色三角，標示下班時間。「自動」會跟著系統的深淺色切換錶盤。</p>
   </section>
-
-  <section class="card quote-card" aria-label="今日一句">
-    <svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg>
-    <div>
-      <div class="quote-cap">今日一句</div>
-      <div class="quote-text" id="quoteText"></div>
-    </div>
-  </section>
-
-  <section class="card" aria-label="特別日子">
-    <h2 class="section-title"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg>特別日子</h2>
-    <p class="section-sub">已達成的日子可以點一下，重看當時的慶祝動畫。</p>
-    <ul class="timeline" id="timeline"></ul>
-  </section>
+  </div>
 
   <section class="foot-actions">
     <button class="btn btn-block" id="installBtn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-install"/></svg>加入手機主畫面</button>
@@ -857,6 +877,40 @@
     if (withCenti) txt += '.' + pad2(Math.floor((b - i) * 100));
     return txt;
   }
+  // ---- 分頁：倒數／錶盤（最後選的分頁會記住；網址加 #dial 可直接開錶盤）----
+  var tabNow = 'count', TAB_KEY = 'retire-countdown:tab';
+  function setTab(name, save) {
+    tabNow = name === 'dial' ? 'dial' : 'count';
+    $('panelCount').hidden = tabNow !== 'count';
+    $('panelDial').hidden = tabNow !== 'dial';
+    var tabs = document.querySelectorAll('.tabs button');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-tab') === tabNow;
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      tabs[i].setAttribute('tabindex', on ? '0' : '-1');
+    }
+    if (save) { try { window.localStorage.setItem(TAB_KEY, tabNow); } catch (e) { /* 存不了也沒關係 */ } }
+    try { window.scrollTo(0, 0); } catch (e) { /* 略過 */ }
+    if (tabNow === 'dial') { dialVisible = true; dialStart(); } else { dialStop(); }
+    tickStart();
+  }
+  function initTabs() {
+    var saved = 'count';
+    try { saved = window.localStorage.getItem(TAB_KEY) || 'count'; } catch (e) { /* 預設「倒數」 */ }
+    if (window.location.hash === '#dial') saved = 'dial';
+    var tabs = document.querySelectorAll('.tabs button');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () { setTab(this.getAttribute('data-tab'), true); });
+      tabs[i].addEventListener('keydown', function (e) {   // 鍵盤：左右鍵切換
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          var to = tabNow === 'count' ? 'dial' : 'count';
+          setTab(to, true); $(to === 'dial' ? 'tabDial' : 'tabCount').focus(); e.preventDefault();
+        }
+      });
+    }
+    setTab(saved, false);
+  }
+
   // ---- 錶盤：外圈 12 小時（本機時間）＋ 內圈 .beat（BMT）----
   // 只在「畫面上看得到、App 在前景」時才繪製；系統設減少動態效果時，不顯示秒針、每分鐘更新一次。
   var SVGNS = 'http://www.w3.org/2000/svg';
@@ -943,7 +997,7 @@
   }
   function dialStart() {
     dialStop();
-    try { if (document.hidden || !dialVisible || !$('dial')) return; dialFrame(); } catch (e) { /* 錶盤失敗不影響其他功能 */ }
+    try { if (document.hidden || !dialVisible || tabNow !== 'dial' || !$('dial')) return; dialFrame(); } catch (e) { /* 錶盤失敗不影響其他功能 */ }
   }
   function dialFrame() {
     dialRaf = 0; dialTimer = 0;
@@ -953,6 +1007,7 @@
     rot('hHour', (h + m / 60) * 30);
     rot('hMin', (m + s / 60) * 6);
     rot('hBeat', beatOf(now) * 0.36);
+    $('beatNow').textContent = fmtBeat(beatOf(now), !REDUCED) + ' .beat';
     var secEl = $('hSec');
     if (REDUCED) { secEl.style.display = 'none'; } else { secEl.style.display = ''; rot('hSec', sec * 6); }
     if (s !== dialLastSec || REDUCED) {              // 文字讀數每秒才更新一次
@@ -986,7 +1041,7 @@
     if (tickRaf) { cancelAnimationFrame(tickRaf); tickRaf = 0; }
     if (tickTimer) { clearTimeout(tickTimer); tickTimer = 0; }
   }
-  function tickHide() { $('ticker').classList.remove('show'); }
+  function tickHide() { $('ticker').classList.remove('show'); $('beatSub').textContent = ''; $('effLine').textContent = ''; }
   function tickStart() {
     tickStop();
     try { dialMarker(); } catch (e) { /* 略過 */ }
@@ -1022,9 +1077,13 @@
     var hh = Math.floor(rem / 3600000), mm = Math.floor(rem % 3600000 / 60000);
     var ss = Math.floor(rem % 60000 / 1000), cs = Math.floor(rem % 1000 / 10);
     // .beat：目前的網際網路時間、退休時刻對應的 .beat、還剩幾個 .beat（1 beat = 86.4 秒 = 86400 毫秒）
-    $('beatNow').textContent = fmtBeat(beatOf(now), !REDUCED) + ' .beat';
     $('beatSub').textContent = targetLabel + fmtBeat(beatOf(now + ms), true) + ' .beat · 還有 ' + fmtNum(Math.floor(ms / 86400)) + ' .beat';
     var el = $('tickerNum');
+    if (tabNow !== 'count') {                       // 現在在「錶盤」頁：只更新 .beat 文字，倒數文字等切回來再畫
+      $('ticker').classList.add('show');
+      tickTimer = setTimeout(tickStep, 500);
+      return;
+    }
     if (REDUCED) el.textContent = fmtNum(days) + ' 天 ' + pad2(hh) + ' 時 ' + pad2(mm) + ' 分';
     else el.innerHTML = fmtNum(days) + ' 天 ' + pad2(hh) + ':' + pad2(mm) + ':' + pad2(ss) + '<span class="cs">.' + pad2(cs) + '</span>';   // 全是數字，安全
     $('ticker').classList.add('show');
@@ -1591,13 +1650,14 @@
   $('dialBtn').addEventListener('click', openInfo);
   buildDial();
   initDialSwitch();
+  initTabs();
   dialMarker();
   try {   // 錶盤捲出畫面外就暫停，省電
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { dialVisible = es[es.length - 1].isIntersecting; dialStart(); }).observe($('dialCard'));
+      new IntersectionObserver(function (es) { dialVisible = es[es.length - 1].isIntersecting; if (tabNow === 'dial') dialStart(); }).observe($('dialCard'));
     }
   } catch (e) { /* 沒有就一直畫 */ }
-  dialStart();
+  if (tabNow === 'dial') dialStart();
   $('infoClose').addEventListener('click', closeInfo);
   $('infoBd').addEventListener('click', function (e) { if (e.target === $('infoBd')) closeInfo(); });
   $('exportBtn').addEventListener('click', exportBackup);
