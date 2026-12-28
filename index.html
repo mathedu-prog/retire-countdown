@@ -369,7 +369,7 @@
     <div class="hero-unit" id="heroUnit">天</div>
     <div class="breakdown" id="breakdown">載入中…</div>
     <div class="ticker" id="ticker" aria-hidden="true">
-      <div class="ticker-cap">精準倒數 · 到退休日 00:00</div>
+      <div class="ticker-cap" id="tickerCap">精準倒數 · 到退休日 17:00</div>
       <div class="ticker-num" id="tickerNum"></div>
     </div>
     <button class="btn btn-primary empty-cta" id="emptyCta" type="button" style="display:none;"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>設定退休日期</button>
@@ -432,6 +432,10 @@
     <div class="field">
       <label for="retireDate">退休日期</label>
       <input type="date" id="retireDate">
+    </div>
+    <div class="field">
+      <label for="retireTime">退休當天幾點下班（精準倒數會算到這個時間）</label>
+      <input type="time" id="retireTime" value="17:00">
     </div>
     <div class="field">
       <label for="startDate">起算日期（用來計算進度百分比，可填開始工作的那天）</label>
@@ -703,7 +707,9 @@
     var d = state.data;
     if (!d) { tickHide(); return; }
     var now = Date.now();
-    var ms = parseDate(d.retireDate).getTime() - now;
+    var t = isValidTime(d.retireTime) ? d.retireTime : DEFAULT_TIME;
+    var ms = new Date(d.retireDate + 'T' + t + ':00').getTime() - now;
+    $('tickerCap').textContent = '精準倒數 · 到退休日 ' + t;
     if (ms <= 0) { tickHide(); return; }
     // 過了午夜：重算上方大數字（render 會再呼叫 tickStart，這一輪就結束）
     if (tickDay && todayStr() !== tickDay) { tickDay = todayStr(); render(d); return; }
@@ -810,6 +816,8 @@
     var d = new Date(s + 'T00:00:00');
     return !isNaN(d.getTime()) && iso(d) === s;
   }
+  function isValidTime(s) { return typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s); }
+  var DEFAULT_TIME = '17:00';   // 沒設定時，預設退休當天 17:00 下班
   function cleanName(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 20); }
 
   function loadLocal() {
@@ -818,6 +826,7 @@
     return {
       name: cleanName(d.name),
       retireDate: d.retireDate,
+      retireTime: isValidTime(d.retireTime) ? d.retireTime : DEFAULT_TIME,
       startDate: isValidDate(d.startDate) ? d.startDate : d.retireDate,
       celebratedMin: (typeof d.celebratedMin === 'number' && isFinite(d.celebratedMin)) ? d.celebratedMin : null
     };
@@ -829,7 +838,7 @@
     var d = state.data;
     if (!d) return '';
     var q = new URLSearchParams();
-    q.set('r', d.retireDate); q.set('s', d.startDate);
+    q.set('r', d.retireDate); q.set('s', d.startDate); q.set('t', d.retireTime || DEFAULT_TIME);
     if (d.name) q.set('n', d.name);
     if (d.celebratedMin !== null && d.celebratedMin !== undefined) q.set('c', String(d.celebratedMin));
     return window.location.href.split('?')[0].split('#')[0] + '?' + q.toString();
@@ -845,6 +854,7 @@
       var incoming = {
         name: cleanName(q.get('n')),
         retireDate: r,
+        retireTime: isValidTime(q.get('t')) ? q.get('t') : DEFAULT_TIME,
         startDate: q.get('s') || r,
         celebratedMin: (c !== null && c !== '' && isFinite(Number(c)) && Number(c) >= 0 && Number(c) <= 100000) ? Number(c) : null
       };
@@ -864,7 +874,7 @@
     } catch (e) { /* 匯入失敗就維持現有設定 */ }
   }
 
-  function sameData(a, b) { return a.retireDate === b.retireDate && a.startDate === b.startDate && a.name === b.name; }
+  function sameData(a, b) { return a.retireDate === b.retireDate && a.retireTime === b.retireTime && a.startDate === b.startDate && a.name === b.name; }
 
   // 套用新資料；若原本有資料，提示條附「復原」
   function applyData(next, msg) {
@@ -902,7 +912,7 @@
         var d = obj && obj.app === 'retire-countdown' ? obj.data : null;
         if (!d || !isValidDate(d.retireDate)) throw new Error('bad');
         var next = {
-          name: cleanName(d.name), retireDate: d.retireDate,
+          name: cleanName(d.name), retireDate: d.retireDate, retireTime: isValidTime(d.retireTime) ? d.retireTime : DEFAULT_TIME,
           startDate: isValidDate(d.startDate) && d.startDate <= d.retireDate ? d.startDate : d.retireDate,
           celebratedMin: (typeof d.celebratedMin === 'number' && isFinite(d.celebratedMin) && d.celebratedMin >= 0) ? d.celebratedMin : null
         };
@@ -1082,6 +1092,7 @@
     var d = state.data;
     $('nameInput').value = d && d.name ? d.name : '';
     $('retireDate').value = d ? d.retireDate : '';
+    $('retireTime').value = d && d.retireTime ? d.retireTime : DEFAULT_TIME;
     $('startDate').value = d ? (d.startDate || todayStr()) : todayStr();
     setStatus('', false);
     $('sheetBd').classList.add('open');
@@ -1097,12 +1108,14 @@
   function save() {
     var retireDate = $('retireDate').value;
     var startDate = $('startDate').value || todayStr();
+    var retireTime = isValidTime($('retireTime').value) ? $('retireTime').value : DEFAULT_TIME;
     if (!retireDate) { setStatus('請先選擇退休日期', true); $('retireDate').focus(); return; }
     if (startDate > retireDate) { setStatus('起算日期不能晚於退休日期', true); return; }
     var old = state.data;
     var data = {
       name: cleanName($('nameInput').value),
       retireDate: retireDate,
+      retireTime: retireTime,
       startDate: startDate,
       // 退休日期沒變就保留「已慶祝過」的紀錄；改了日期則重新倒數、重新慶祝
       celebratedMin: (old && old.retireDate === retireDate && old.celebratedMin !== undefined) ? old.celebratedMin : null
