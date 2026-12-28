@@ -137,6 +137,7 @@
     font-variant-numeric: tabular-nums; min-height: 30px; white-space: nowrap; }
   .beat { margin-top: 12px; }
   .beat-num { font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; min-height: 26px; letter-spacing: .02em; }
+  .beat-sub.eff { margin-top: 10px; }
   .beat-sub { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; line-height: 1.6; }
   .ticker-num .cs { opacity: .7; font-size: .82em; }
   .skeleton { animation: shimmer 1.4s ease-in-out infinite; }
@@ -372,13 +373,14 @@
     <div class="hero-unit" id="heroUnit">天</div>
     <div class="breakdown" id="breakdown">載入中…</div>
     <div class="ticker" id="ticker" aria-hidden="true">
-      <div class="ticker-cap" id="tickerCap">精準倒數 · 到退休日 17:00</div>
+      <div class="ticker-cap" id="tickerCap">精準倒數 · 到下班時間</div>
       <div class="ticker-num" id="tickerNum"></div>
       <div class="beat">
         <div class="ticker-cap">Swatch 網際網路時間（全球統一、無時區）</div>
         <div class="beat-num" id="beatNow"></div>
         <div class="beat-sub" id="beatSub"></div>
       </div>
+      <div class="beat-sub eff" id="effLine"></div>
     </div>
     <button class="btn btn-primary empty-cta" id="emptyCta" type="button" style="display:none;"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>設定退休日期</button>
     <div class="track">
@@ -438,11 +440,11 @@
       <input type="text" id="nameInput" maxlength="20" placeholder="例如：王老師" autocomplete="nickname">
     </div>
     <div class="field">
-      <label for="retireDate">退休日期</label>
+      <label for="retireDate">退休生效日（例如 8/1；最後上班日是前一天）</label>
       <input type="date" id="retireDate">
     </div>
     <div class="field">
-      <label for="retireTime">退休當天幾點下班（精準倒數會算到這個時間）</label>
+      <label for="retireTime">最後上班日（生效日前一天）幾點下班</label>
       <input type="time" id="retireTime" value="17:00">
     </div>
     <div class="field">
@@ -728,19 +730,30 @@
     var d = state.data;
     if (!d) { tickHide(); return; }
     var now = Date.now();
+    // 退休日期 = 「退休生效日」（例如 8/1 00:00 起生效）。
+    // 最後上班日是生效日的前一天（7/31），在那天 retireTime（預設 17:00）下班。
+    // 兩個階段：① 倒數到最後一天下班 → ② 下班後倒數到生效日 00:00 → 之後隱藏。
     var t = isValidTime(d.retireTime) ? d.retireTime : DEFAULT_TIME;
-    var ms = new Date(d.retireDate + 'T' + t + ':00').getTime() - now;
-    $('tickerCap').textContent = '精準倒數 · 到退休日 ' + t;
+    var effDate = parseDate(d.retireDate);
+    var last = new Date(effDate.getTime());
+    last.setDate(last.getDate() - 1);
+    last.setHours(parseInt(t.slice(0, 2), 10), parseInt(t.slice(3, 5), 10), 0, 0);
+    var phase1 = last.getTime() > now;
+    var targetMs = phase1 ? last.getTime() : effDate.getTime();
+    var ms = targetMs - now;
     if (ms <= 0) { tickHide(); return; }
+    $('tickerCap').textContent = phase1 ? ('精準倒數 · 到 ' + fmtDate(last) + ' ' + t + ' 下班') : ('已下班 · 到退休生效 ' + fmtDate(effDate) + ' 00:00');
+    $('effLine').textContent = phase1 ? ('退休生效：' + fmtDate(effDate) + ' 00:00（最後上班日是前一天）') : '';
     // 過了午夜：重算上方大數字（render 會再呼叫 tickStart，這一輪就結束）
     if (tickDay && todayStr() !== tickDay) { tickDay = todayStr(); render(d); return; }
+    var targetLabel = phase1 ? '下班時刻 ' : '生效時刻 ';
     var days = Math.floor(ms / 86400000);
     var rem = ms - days * 86400000;
     var hh = Math.floor(rem / 3600000), mm = Math.floor(rem % 3600000 / 60000);
     var ss = Math.floor(rem % 60000 / 1000), cs = Math.floor(rem % 1000 / 10);
     // .beat：目前的網際網路時間、退休時刻對應的 .beat、還剩幾個 .beat（1 beat = 86.4 秒 = 86400 毫秒）
     $('beatNow').textContent = fmtBeat(beatOf(now), !REDUCED) + ' .beat';
-    $('beatSub').textContent = '退休時刻 ' + fmtBeat(beatOf(now + ms), true) + ' .beat · 還有 ' + fmtNum(Math.floor(ms / 86400)) + ' .beat';
+    $('beatSub').textContent = targetLabel + fmtBeat(beatOf(now + ms), true) + ' .beat · 還有 ' + fmtNum(Math.floor(ms / 86400)) + ' .beat';
     var el = $('tickerNum');
     if (REDUCED) el.textContent = fmtNum(days) + ' 天 ' + pad2(hh) + ' 時 ' + pad2(mm) + ' 分';
     else el.innerHTML = fmtNum(days) + ' 天 ' + pad2(hh) + ':' + pad2(mm) + ':' + pad2(ss) + '<span class="cs">.' + pad2(cs) + '</span>';   // 全是數字，安全
