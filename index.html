@@ -154,20 +154,35 @@
   .dial-btn:active { transform: scale(.985); }
   .dial-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
   #dial { display: block; width: 100%; height: auto; }
-  .d-face { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
-  .d-inner { fill: none; stroke: var(--line); stroke-width: 1; }
-  .d-t { stroke: var(--text-muted); stroke-linecap: round; }
-  .d-bt { stroke: var(--gold-soft); stroke-linecap: round; }
-  .d-num { fill: var(--text-main); font-family: var(--font-display); font-size: 17px; text-anchor: middle; dominant-baseline: central; }
-  .d-rom { fill: var(--gold-soft); font-family: var(--font-display); font-size: 12px; text-anchor: middle; dominant-baseline: central; letter-spacing: .02em; }
-  .d-mark { fill: var(--gold); }
-  .h-hour, .h-min { stroke: var(--text-main); stroke-linecap: round; }
-  .h-hour { stroke-width: 5; } .h-min { stroke-width: 3.2; }
-  .h-sec { stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; }
-  .h-beat { stroke: var(--gold); stroke-width: 3; stroke-linecap: round; opacity: .9; }
-  .h-beat-tip { fill: var(--gold); }
-  .d-hub { fill: var(--panel-bg); stroke: var(--gold); stroke-width: 2; }
-  .d-hub-dot { fill: var(--gold); }
+  .d-edge { fill: none; stroke: rgba(255,255,255,.55); stroke-width: .8; }
+  .d-ring { fill: none; stroke: var(--ring); stroke-width: .9; }
+  .d-t { stroke: var(--tick); stroke-linecap: round; }
+  .d-bt { stroke: var(--btick); stroke-linecap: round; }
+  .d-g { fill: none; stroke: var(--guil); stroke-width: .45; }
+  .d-num { fill: var(--num); font-family: var(--font-display); font-weight: 600; font-size: 21px; text-anchor: middle; dominant-baseline: central; }
+  .d-rom { fill: var(--rom); font-family: var(--font-display); font-weight: 600; font-size: 13.5px; text-anchor: middle; dominant-baseline: central; letter-spacing: .02em; }
+  .d-mark { fill: var(--mark); stroke: var(--mark-s); stroke-width: .8; stroke-linejoin: round; }
+  .hand-sh { filter: drop-shadow(0 1.2px 1.4px rgba(0,0,0,.38)); }
+  .h-sec { stroke: var(--sec); stroke-width: 1.2; stroke-linecap: round; }
+  .h-sec-dot { fill: var(--sec); }
+  .d-hub-dot { fill: var(--hub-dot); }
+  /* 錶盤 A：經典象牙白（金色錶殼、琺瑯錶面、藍鋼指針） */
+  .dz-ivory { --b1:#FBEBB8; --b2:#CDAA55; --b3:#8A6A25; --b4:#F1DB98;
+    --face1:#FFFCF2; --face2:#EBE0C6; --band1:#F0DFA9; --band2:#C9A65A; --core1:#FCF6E4; --core2:#E8DCBA;
+    --tick:#26325A; --num:#1F2D57; --rom:#2B2414; --btick:#6E5320; --ring:rgba(120,90,30,.55); --guil:rgba(150,120,50,.30);
+    --hand:#2A56B0; --hand-s:#10265C; --beat:#D6A63C; --beat-s:#8A6414; --sec:#C99A33;
+    --mark:#E3AE3C; --mark-s:#8A6414; --hub1:#F6E3A0; --hub2:#A8812F; --hub-dot:#2B2414; }
+  /* 錶盤 B：夜間銀河盤（銀色錶殼、藍黑拉絲錶面、夜光指針） */
+  .dz-night { --b1:#F4F6F9; --b2:#A3ACB7; --b3:#505A66; --b4:#DCE1E7;
+    --face1:#2E4264; --face2:#0E1728; --band1:#233553; --band2:#121E34; --core1:#22365A; --core2:#0B1425;
+    --tick:#C9D3E0; --num:#EAF0F7; --rom:#DDB75F; --btick:#C9A24E; --ring:rgba(221,183,95,.55); --guil:rgba(150,185,235,.16);
+    --hand:#E6F7EE; --hand-s:#7F9C92; --beat:#EDBE55; --beat-s:#9A7222; --sec:#EDBE55;
+    --mark:#F2C65E; --mark-s:#8A6414; --hub1:#F1F4F8; --hub2:#8E98A4; --hub-dot:#0E1728; }
+  .dial-switch { display: inline-flex; gap: 4px; margin: 10px auto 0; padding: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+  .dial-switch button { font: inherit; font-size: 14px; color: var(--text-muted); background: none; border: 0; border-radius: 999px; min-height: 44px; min-width: 72px; padding: 0 14px; cursor: pointer; transition: background .2s ease, color .2s ease, transform .15s ease; }
+  .dial-switch button:active { transform: scale(.96); }
+  .dial-switch button[aria-checked="true"] { background: var(--gold); color: #17130A; font-weight: 600; }
+  .dial-switch button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .dial-read { font-size: 16px; font-variant-numeric: tabular-nums; letter-spacing: .03em; margin-top: 8px; min-height: 24px; }
   .dial-note { font-size: 12.5px; line-height: 1.7; color: var(--text-muted); margin: 6px 4px 0; }
   .beat { margin-top: 12px; }
@@ -344,6 +359,7 @@
     .fx-num.pulse, .skeleton, .badge.show { animation: none; }
     .track-fill, .sun, .sheet, .sheet-bd { transition: none; }
     .upd.show, .dlg-bd.open { animation: none; opacity: 1; }
+    .dial-switch button, .dial-btn { transition: none; }
   }
 </style>
 </head>
@@ -434,21 +450,46 @@
   <section class="card dial-card" id="dialCard" aria-label="錶盤">
     <div class="dial-head"><span>錶盤</span><span class="dial-sub">外圈 12 小時 · 內圈 .beat</span></div>
     <button class="dial-btn" id="dialBtn" type="button" aria-label="錶盤：外圈是一般時間，內圈是 Swatch .beat。點一下查看說明">
-      <svg id="dial" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
-        <circle class="d-face" cx="150" cy="150" r="146"/>
-        <circle class="d-inner" cx="150" cy="150" r="101"/>
+      <svg id="dial" class="dz-ivory" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+        <defs>
+          <!-- 顏色全部來自 CSS 變數（見 .dz-ivory／.dz-night），切換錶盤只需換 class -->
+          <linearGradient id="gBz1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--b1)"/><stop offset=".38" style="stop-color:var(--b2)"/><stop offset=".62" style="stop-color:var(--b3)"/><stop offset="1" style="stop-color:var(--b4)"/></linearGradient>
+          <linearGradient id="gBz2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--b1)"/><stop offset=".4" style="stop-color:var(--b2)"/><stop offset=".65" style="stop-color:var(--b3)"/><stop offset="1" style="stop-color:var(--b4)"/></linearGradient>
+          <radialGradient id="gFace" cx=".42" cy=".36" r=".8"><stop offset="0" style="stop-color:var(--face1)"/><stop offset="1" style="stop-color:var(--face2)"/></radialGradient>
+          <radialGradient id="gBand" cx=".4" cy=".34" r=".85"><stop offset="0" style="stop-color:var(--band1)"/><stop offset="1" style="stop-color:var(--band2)"/></radialGradient>
+          <radialGradient id="gCore" cx=".42" cy=".38" r=".8"><stop offset="0" style="stop-color:var(--core1)"/><stop offset="1" style="stop-color:var(--core2)"/></radialGradient>
+          <linearGradient id="gHub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--hub1)"/><stop offset="1" style="stop-color:var(--hub2)"/></linearGradient>
+          <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--beat-s)"/><stop offset=".5" style="stop-color:var(--beat)"/><stop offset="1" style="stop-color:var(--beat-s)"/></linearGradient>
+          <linearGradient id="gHand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--hand-s)"/><stop offset=".5" style="stop-color:var(--hand)"/><stop offset="1" style="stop-color:var(--hand-s)"/></linearGradient>
+          <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        </defs>
+        <circle cx="150" cy="150" r="148" fill="url(#gBz1)"/>
+        <circle cx="150" cy="150" r="142" fill="url(#gBz2)"/>
+        <circle class="d-edge" cx="150" cy="150" r="137.5"/>
+        <circle cx="150" cy="150" r="136" fill="url(#gFace)"/>
+        <circle cx="150" cy="150" r="98" fill="url(#gBand)"/>
+        <circle class="d-ring" cx="150" cy="150" r="98"/>
+        <circle cx="150" cy="150" r="62" fill="url(#gCore)"/>
+        <g id="dGuil"></g>
+        <circle class="d-ring" cx="150" cy="150" r="62"/>
         <g id="dTicks"></g>
-        <g id="dMark" style="display:none"><path class="d-mark" d="M150 13 L144 2 L156 2Z"/></g>
-        <g id="hBeat"><line class="h-beat" x1="150" y1="156" x2="150" y2="66"/><path class="h-beat-tip" d="M150 58 L155 67 L150 76 L145 67Z"/></g>
-        <g id="hHour"><line class="h-hour" x1="150" y1="158" x2="150" y2="96"/></g>
-        <g id="hMin"><line class="h-min" x1="150" y1="160" x2="150" y2="62"/></g>
-        <g id="hSec"><line class="h-sec" x1="150" y1="166" x2="150" y2="40"/></g>
-        <circle class="d-hub" cx="150" cy="150" r="6"/>
-        <circle class="d-hub-dot" cx="150" cy="150" r="2.2"/>
+        <g id="dMark" style="display:none"><path class="d-mark" d="M150 29 L143.5 14 L156.5 14Z"/></g>
+        <g id="hBeat" class="hand-sh"><path d="M150 162 L152.2 142 L150 66 L147.8 142Z" fill="url(#gGold)"/><path d="M150 52 L155.5 64 L150 76 L144.5 64Z" fill="url(#gGold)" stroke="var(--beat-s)" stroke-width=".6"/></g>
+        <g id="hHour" class="hand-sh"><path d="M146 160 L146.8 122 L150 66 L153.2 122 L154 160Z" fill="url(#gHand)" stroke="var(--hand-s)" stroke-width=".7" stroke-linejoin="round"/></g>
+        <g id="hMin" class="hand-sh"><path d="M147 162 L147.6 100 L150 26 L152.4 100 L153 162Z" fill="url(#gHand)" stroke="var(--hand-s)" stroke-width=".7" stroke-linejoin="round"/></g>
+        <g id="hSec" class="hand-sh"><line class="h-sec" x1="150" y1="174" x2="150" y2="22"/><circle class="h-sec-dot" cx="150" cy="172" r="2.6"/></g>
+        <circle cx="150" cy="150" r="7.5" fill="url(#gHub)" stroke="var(--hub2)" stroke-width=".8"/>
+        <circle class="d-hub-dot" cx="150" cy="150" r="2.4"/>
+        <path d="M34 112 A122 122 0 0 1 188 31 A170 170 0 0 0 34 112Z" fill="url(#gGlass)" pointer-events="none"/>
       </svg>
     </button>
     <div class="dial-read" id="dialRead" aria-hidden="true"></div>
-    <p class="dial-note">金色粗針是 .beat，內圈每一大格 100 個（X ＝ @000，台灣早上 07:00）。設定退休日後，外圈會出現金色三角，標示下班時間。</p>
+    <div class="dial-switch" id="dialSwitch" role="radiogroup" aria-label="切換錶盤">
+      <button type="button" role="radio" aria-checked="false" data-dial="auto">自動</button>
+      <button type="button" role="radio" aria-checked="false" data-dial="ivory">象牙白</button>
+      <button type="button" role="radio" aria-checked="false" data-dial="night">夜間銀</button>
+    </div>
+    <p class="dial-note">金色粗針是 .beat，內圈每一大格 100 個（X ＝ @000，台灣早上 07:00）。設定退休日後，外圈會出現金色三角，標示下班時間。「自動」會跟著系統的深淺色切換錶盤。</p>
   </section>
 
   <section class="card quote-card" aria-label="今日一句">
@@ -829,26 +870,61 @@
   }
   function polar(r, deg) { var a = (deg - 90) * Math.PI / 180; return [150 + r * Math.cos(a), 150 + r * Math.sin(a)]; }
   function buildDial() {
-    var g = $('dTicks'), i, a, b;
+    var g = $('dTicks'), gu = $('dGuil'), i, a, b;
     if (!g || g.childNodes.length) return;
-    for (i = 0; i < 60; i++) {                       // 外圈：60 格，每 5 格較長
+    for (i = 6; i <= 60; i += 3.6) {                 // 內圈中央的細同心圓（機械雕花質感）
+      gu.appendChild(svgEl('circle', { 'class': 'd-g', cx: 150, cy: 150, r: i.toFixed(1) }));
+    }
+    for (i = 0; i < 60; i++) {                       // 外圈：60 格，每 5 格較長較粗
       var big = i % 5 === 0;
-      a = polar(138, i * 6); b = polar(big ? 128 : 133, i * 6);
-      g.appendChild(svgEl('line', { 'class': 'd-t', x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'stroke-width': big ? 2 : 1 }));
+      a = polar(133, i * 6); b = polar(big ? 124 : 129, i * 6);
+      g.appendChild(svgEl('line', { 'class': 'd-t', x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'stroke-width': big ? 2.4 : 0.9 }));
     }
     for (i = 1; i <= 12; i++) {                      // 外圈數字 1～12
-      var p = polar(115, i * 30);
+      var p = polar(111, i * 30);
       g.appendChild(svgEl('text', { 'class': 'd-num', x: p[0], y: p[1] }, String(i)));
     }
     for (i = 0; i < 100; i++) {                      // 內圈：100 格（每格 10 個 .beat），每 10 格一大格
       var bg = i % 10 === 0;
-      a = polar(97, i * 3.6); b = polar(bg ? 88 : 92.5, i * 3.6);
-      g.appendChild(svgEl('line', { 'class': 'd-bt', x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'stroke-width': bg ? 1.8 : 1 }));
+      a = polar(95.5, i * 3.6); b = polar(bg ? 88.5 : 92, i * 3.6);
+      g.appendChild(svgEl('line', { 'class': 'd-bt', x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'stroke-width': bg ? 1.8 : 0.8 }));
     }
-    for (i = 0; i < 10; i++) {                       // 內圈羅馬數字
-      var q = polar(76, i * 36);
+    for (i = 0; i < 10; i++) {                       // 內圈羅馬數字（X ＝ @000 在最上方）
+      var q = polar(75, i * 36);
       g.appendChild(svgEl('text', { 'class': 'd-rom', x: q[0], y: q[1] }, ROMAN[i]));
     }
+  }
+
+  // ---- 切換錶盤：自動（跟隨系統深淺色）／象牙白／夜間銀；選擇存在本機 ----
+  var DIAL_KEY = 'retire-countdown:dial', dialMode = 'auto';
+  function dialEffective(mode) {
+    if (mode === 'ivory' || mode === 'night') return mode;
+    try { return (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'ivory' : 'night'; } catch (e) { return 'night'; }
+  }
+  function applyDial(mode) {
+    dialMode = (mode === 'ivory' || mode === 'night') ? mode : 'auto';
+    var svg = $('dial'); if (!svg) return;
+    svg.setAttribute('class', 'dz-' + dialEffective(dialMode));
+    var bs = $('dialSwitch').querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-checked', bs[i].getAttribute('data-dial') === dialMode ? 'true' : 'false');
+  }
+  function initDialSwitch() {
+    var saved = 'auto';
+    try { saved = window.localStorage.getItem(DIAL_KEY) || 'auto'; } catch (e) { /* 讀不到就用自動 */ }
+    applyDial(saved);
+    var bs = $('dialSwitch').querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].addEventListener('click', function () {
+        var m = this.getAttribute('data-dial');
+        applyDial(m);
+        try { window.localStorage.setItem(DIAL_KEY, m); } catch (e) { /* 存不了也沒關係，這次仍會切換 */ }
+      });
+    }
+    try {   // 「自動」時，系統深淺色改變要跟著換
+      var mq = window.matchMedia('(prefers-color-scheme: light)');
+      var onChange = function () { if (dialMode === 'auto') applyDial('auto'); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+    } catch (e) { /* 略過 */ }
   }
   function rot(id, deg) { var e = $(id); if (e) e.setAttribute('transform', 'rotate(' + deg.toFixed(2) + ' 150 150)'); }
   // 下班時間的金色三角：依設定的時間放在外圈對應位置
@@ -1514,6 +1590,7 @@
   $('beatInfoBtn').addEventListener('click', openInfo);
   $('dialBtn').addEventListener('click', openInfo);
   buildDial();
+  initDialSwitch();
   dialMarker();
   try {   // 錶盤捲出畫面外就暫停，省電
     if ('IntersectionObserver' in window) {
