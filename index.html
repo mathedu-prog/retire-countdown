@@ -129,6 +129,13 @@
   .hero-unit { font-family: var(--font-display); font-size: 20px; color: var(--gold-soft); min-height: 26px; margin-bottom: 14px; }
   .breakdown { font-size: 15px; color: var(--text-muted); margin-bottom: 26px; min-height: 22px; }
   .breakdown b { color: var(--text-main); font-weight: 500; }
+  /* 碼錶式精準倒數：等寬數字，跳動時整行不會左右晃 */
+  .ticker { display: none; margin: -12px 0 22px; }
+  .ticker.show { display: block; }
+  .ticker-cap { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
+  .ticker-num { font-family: var(--font-sans); font-weight: 500; font-size: 22px; letter-spacing: .02em; color: var(--gold-soft);
+    font-variant-numeric: tabular-nums; min-height: 30px; white-space: nowrap; }
+  .ticker-num .cs { opacity: .7; font-size: .82em; }
   .skeleton { animation: shimmer 1.4s ease-in-out infinite; }
   @keyframes shimmer { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 
@@ -361,6 +368,10 @@
     <div class="hero skeleton" id="heroNumber">—</div>
     <div class="hero-unit" id="heroUnit">天</div>
     <div class="breakdown" id="breakdown">載入中…</div>
+    <div class="ticker" id="ticker" aria-hidden="true">
+      <div class="ticker-cap">精準倒數 · 到退休日 00:00</div>
+      <div class="ticker-num" id="tickerNum"></div>
+    </div>
     <button class="btn btn-primary empty-cta" id="emptyCta" type="button" style="display:none;"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>設定退休日期</button>
     <div class="track">
       <div class="track-fill" id="trackFill" style="width:0%"></div>
@@ -670,6 +681,44 @@
     });
   }
 
+  // ---- 碼錶式精準倒數（天 時:分:秒.百分秒） ----
+  // 每一幀都用「退休日 00:00 減現在」重新計算，不是每次減 1，所以切到背景再回來也不會變慢。
+  // App 在背景時停止（省電）；系統設「減少動態效果」時改成每分鐘更新、不顯示秒與百分秒。
+  var tickRaf = 0, tickTimer = 0, tickDay = '';
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function tickStop() {
+    if (tickRaf) { cancelAnimationFrame(tickRaf); tickRaf = 0; }
+    if (tickTimer) { clearTimeout(tickTimer); tickTimer = 0; }
+  }
+  function tickHide() { $('ticker').classList.remove('show'); }
+  function tickStart() {
+    tickStop();
+    try {
+      if (!state.data || document.hidden) { if (!state.data) tickHide(); return; }
+      tickStep();
+    } catch (e) { tickHide(); }
+  }
+  function tickStep() {
+    tickRaf = 0; tickTimer = 0;
+    var d = state.data;
+    if (!d) { tickHide(); return; }
+    var now = Date.now();
+    var ms = parseDate(d.retireDate).getTime() - now;
+    if (ms <= 0) { tickHide(); return; }
+    // 過了午夜：重算上方大數字（render 會再呼叫 tickStart，這一輪就結束）
+    if (tickDay && todayStr() !== tickDay) { tickDay = todayStr(); render(d); return; }
+    var days = Math.floor(ms / 86400000);
+    var rem = ms - days * 86400000;
+    var hh = Math.floor(rem / 3600000), mm = Math.floor(rem % 3600000 / 60000);
+    var ss = Math.floor(rem % 60000 / 1000), cs = Math.floor(rem % 1000 / 10);
+    var el = $('tickerNum');
+    if (REDUCED) el.textContent = fmtNum(days) + ' 天 ' + pad2(hh) + ' 時 ' + pad2(mm) + ' 分';
+    else el.innerHTML = fmtNum(days) + ' 天 ' + pad2(hh) + ':' + pad2(mm) + ':' + pad2(ss) + '<span class="cs">.' + pad2(cs) + '</span>';   // 全是數字，安全
+    $('ticker').classList.add('show');
+    if (REDUCED) tickTimer = setTimeout(tickStep, 60000 - (now % 60000) + 20);
+    else tickRaf = requestAnimationFrame(tickStep);
+  }
+
   function render(data) {
     state.data = data;
     renderQuote();
@@ -686,6 +735,7 @@
       $('progressLabel').textContent = '';
       $('milestoneBadge').classList.remove('show');
       $('timeline').innerHTML = '';
+      tickStart();
       return;
     }
 
@@ -738,6 +788,8 @@
     }
 
     renderTimeline(retire, daysLeft);
+    tickDay = todayStr();
+    tickStart();
 
     // 第一次跨過這個特別日子：自動播放慶祝動畫（每個里程碑只播一次）
     var celebrated = (data.celebratedMin === null || data.celebratedMin === undefined) ? Infinity : data.celebratedMin;
@@ -1225,7 +1277,7 @@
   $('updNow').addEventListener('click', applyUpdate);
   $('updLater').addEventListener('click', function () { $('updBar').classList.remove('show'); });
   // 回到前景時（例如隔天再開啟 App）重新計算天數
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && state.data) render(state.data); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) tickStop(); else if (state.data) render(state.data); });
 
   importFromUrl();
   renderQuote();
