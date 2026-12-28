@@ -135,6 +135,9 @@
   .ticker-cap { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
   .ticker-num { font-family: var(--font-sans); font-weight: 500; font-size: 22px; letter-spacing: .02em; color: var(--gold-soft);
     font-variant-numeric: tabular-nums; min-height: 30px; white-space: nowrap; }
+  .beat { margin-top: 12px; }
+  .beat-num { font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; min-height: 26px; letter-spacing: .02em; }
+  .beat-sub { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; line-height: 1.6; }
   .ticker-num .cs { opacity: .7; font-size: .82em; }
   .skeleton { animation: shimmer 1.4s ease-in-out infinite; }
   @keyframes shimmer { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
@@ -371,6 +374,11 @@
     <div class="ticker" id="ticker" aria-hidden="true">
       <div class="ticker-cap" id="tickerCap">精準倒數 · 到退休日 17:00</div>
       <div class="ticker-num" id="tickerNum"></div>
+      <div class="beat">
+        <div class="ticker-cap">Swatch 網際網路時間（全球統一、無時區）</div>
+        <div class="beat-num" id="beatNow"></div>
+        <div class="beat-sub" id="beatSub"></div>
+      </div>
     </div>
     <button class="btn btn-primary empty-cta" id="emptyCta" type="button" style="display:none;"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>設定退休日期</button>
     <div class="track">
@@ -690,6 +698,19 @@
   // App 在背景時停止（省電）；系統設「減少動態效果」時改成每分鐘更新、不顯示秒與百分秒。
   var tickRaf = 0, tickTimer = 0, tickDay = '';
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  // Swatch 網際網路時間（1998）：一天分成 1000 個 .beat（1 beat = 86.4 秒），
+  // 以瑞士 Biel 的 BMT（= UTC+1）為全球統一標準，沒有時區。@000 = BMT 午夜 = 台灣 07:00。
+  function beatOf(ms) {
+    var u = new Date(ms);
+    var sec = (u.getUTCHours() * 3600 + u.getUTCMinutes() * 60 + u.getUTCSeconds() + 3600) % 86400 + u.getUTCMilliseconds() / 1000;
+    return sec / 86.4;   // 0 ～ 999.999…
+  }
+  function fmtBeat(b, withCenti) {
+    var i = Math.floor(b);
+    var txt = '@' + (i < 100 ? (i < 10 ? '00' : '0') : '') + i;
+    if (withCenti) txt += '.' + pad2(Math.floor((b - i) * 100));
+    return txt;
+  }
   function tickStop() {
     if (tickRaf) { cancelAnimationFrame(tickRaf); tickRaf = 0; }
     if (tickTimer) { clearTimeout(tickTimer); tickTimer = 0; }
@@ -717,6 +738,9 @@
     var rem = ms - days * 86400000;
     var hh = Math.floor(rem / 3600000), mm = Math.floor(rem % 3600000 / 60000);
     var ss = Math.floor(rem % 60000 / 1000), cs = Math.floor(rem % 1000 / 10);
+    // .beat：目前的網際網路時間、退休時刻對應的 .beat、還剩幾個 .beat（1 beat = 86.4 秒 = 86400 毫秒）
+    $('beatNow').textContent = fmtBeat(beatOf(now), !REDUCED) + ' .beat';
+    $('beatSub').textContent = '退休時刻 ' + fmtBeat(beatOf(now + ms), true) + ' .beat · 還有 ' + fmtNum(Math.floor(ms / 86400)) + ' .beat';
     var el = $('tickerNum');
     if (REDUCED) el.textContent = fmtNum(days) + ' 天 ' + pad2(hh) + ' 時 ' + pad2(mm) + ' 分';
     else el.innerHTML = fmtNum(days) + ' 天 ' + pad2(hh) + ':' + pad2(mm) + ':' + pad2(ss) + '<span class="cs">.' + pad2(cs) + '</span>';   // 全是數字，安全
