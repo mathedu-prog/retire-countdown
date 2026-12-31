@@ -16,7 +16,7 @@
  */
 'use strict';
 
-var VERSION = 11;   // ← 每次更新都要加 1
+var VERSION = 12;   // ← 每次更新都要加 1
 var CACHE = 'retire-countdown-v' + VERSION;
 var SCOPE = self.registration.scope;
 
@@ -52,7 +52,8 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys()
       .then(function (keys) {
-        return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+        // 只清自己的舊快取：同網域還有其他工具，不能動到它們的離線資料
+        return Promise.all(keys.filter(function (k) { return k.indexOf('retire-countdown-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
       })
       .then(function () { return self.clients.claim(); })
   );
